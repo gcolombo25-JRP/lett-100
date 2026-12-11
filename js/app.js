@@ -1,0 +1,1034 @@
+// ============================================================================
+// 꾹꾹 100자문 — 메인 게임 컨트롤러, 도감 저장(LocalStorage/Supabase), 결과 공유
+// ============================================================================
+
+import {
+  PHRASES,
+  calculateBrainAge,
+  getDistractorsForPhrase,
+  getResultTitle,
+  shuffleArray,
+  withRoJosa,
+} from './data.js';
+import { sound } from './audio.js';
+import { BubbleStageEngine, ScreenFxEngine, computeBubbleLayoutParams } from './physics.js';
+import {
+  fetchCloudProgress,
+  isSupabaseConfigured,
+  saveGameRecordToCloud,
+  syncProgressToCloud,
+} from './supabase.js';
+
+const STORAGE_KEY = 'lett100_state_v1';
+const ROUND_SIZE = 5;
+const SPEED_BONUS_LIMIT_MS = 10000;
+const SPEED_BONUS_POINTS = 50;
+const CHAR_POINTS = 25;
+
+// DOM 참조
+const screens = {
+  start: document.getElementById('screen-start'),
+  game: document.getElementById('screen-game'),
+  result: document.getElementById('screen-result'),
+  codex: document.getElementById('screen-codex'),
+};
+
+const els = {
+  startProgressCount: document.getElementById('start-progress-count'),
+  startProgressFill: document.getElementById('start-progress-fill'),
+  startTodayBadge: document.getElementById('start-today-badge'),
+  btnModeEasy: document.getElementById('btn-mode-easy'),
+  btnModeHard: document.getElementById('btn-mode-hard'),
+  btnOpenCodex: document.getElementById('btn-open-codex'),
+  btnSoundStart: document.getElementById('btn-sound-start'),
+
+  btnGameHome: document.getElementById('btn-game-home'),
+  btnSoundGame: document.getElementById('btn-sound-game'),
+  gameProgress: document.getElementById('game-progress'),
+  gameScore: document.getElementById('game-score'),
+  phraseCategory: document.getElementById('phrase-category'),
+  streakPill: document.getElementById('streak-pill'),
+  btnLanternHint: document.getElementById('btn-lantern-hint'),
+  lanternCount: document.getElementById('lantern-count'),
+  meaningText: document.getElementById('meaning-text'),
+  stampSlots: document.getElementById('stamp-slots'),
+  guideBanner: document.getElementById('guide-banner'),
+  bubbleStage: document.getElementById('bubble-stage'),
+  bubbleLayer: document.getElementById('bubble-layer'),
+  particleCanvas: document.getElementById('particle-canvas'),
+  phraseClearOverlay: document.getElementById('phrase-clear-overlay'),
+  clearWordText: document.getElementById('clear-word-text'),
+  clearHanjaText: document.getElementById('clear-hanja-text'),
+  clearSpeedSeal: document.getElementById('clear-speed-seal'),
+
+  resultTitle: document.getElementById('result-title'),
+  resultSubtitle: document.getElementById('result-subtitle'),
+  resultBrainAge: document.getElementById('result-brain-age'),
+  resultScore: document.getElementById('result-score'),
+  resultTime: document.getElementById('result-time'),
+  resultMistakes: document.getElementById('result-mistakes'),
+  resultPhrases: document.getElementById('result-phrases'),
+  resultCodexSummary: document.getElementById('result-codex-summary'),
+  resultProgressFill: document.getElementById('result-progress-fill'),
+  btnShare: document.getElementById('btn-share'),
+  btnNextRound: document.getElementById('btn-next-round'),
+  btnResultCodex: document.getElementById('btn-result-codex'),
+  btnResultHome: document.getElementById('btn-result-home'),
+
+  codexCount: document.getElementById('codex-count'),
+  codexList: document.getElementById('codex-list'),
+  btnCloseCodex: document.getElementById('btn-close-codex'),
+  btnClearCodex: document.getElementById('btn-clear-codex'),
+
+  fxCanvas: document.getElementById('fx-canvas'),
+  toast: document.getElementById('toast'),
+};
+
+// 영구 저장 상태
+let codexState = loadCodexState();
+
+// 현재 게임 진행 상태
+let currentScreen = 'start';
+let previousScreenBeforeCodex = 'start';
+let guideTimerId = null;
+let transitionTimerId = null;
+let toastTimerId = null;
+let clearCodexArmTimerId = null;
+let scoreBumpTimerId = null;
+let scoreCountRafId = null;
+let lastShareSummary = null;
+
+const session = {
+  mode: 'easy',
+  phrases: [],
+  phraseIndex: 0,
+  slotIndex: 0,
+  score: 0,
+  streak: 0,
+  lanternsLeft: 3,
+  isDoublePhrase: false,
+  phraseGen: 0,
+  roundMistakes: 0,
+  phraseMistakes: 0,
+  charWrongStreak: 0,
+  roundStartTime: 0,
+  phraseStartTime: 0,
+  unlockedBeforeRound: 0,
+  isAdvancing: false,
+};
+
+const physics = new BubbleStageEngine({
+  stageEl: els.bubbleStage,
+  layerEl: els.bubbleLayer,
+  canvasEl: els.particleCanvas,
+});
+
+const screenFx = new ScreenFxEngine({
+  canvasEl: els.fxCanvas,
+  containerEl: document.getElementById('app'),
+});
+
+// ============================================================================
+// 저장소 관리
+// ============================================================================
+
+function getTodayDateKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function loadCodexState() {
+  const today = getTodayDateKey();
+  const fallback = {
+    unlockedSlots: [],
+    completedPhrases: [],
+    todayDate: today,
+    todayRounds: 0,
+    bestScore: 0,
+  };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const sameDay = parsed.todayDate === today;
+    return {
+      unlockedSlots: Array.isArray(parsed.unlockedSlots) ? parsed.unlockedSlots : [],
+      completedPhrases: Array.isArray(parsed.completedPhrases) ? parsed.completedPhrases : [],
+      todayDate: today,
+      todayRounds: sameDay && Number.isFinite(parsed.todayRounds) ? parsed.todayRounds : 0,
+      bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function incrementTodayRounds() {
+  const today = getTodayDateKey();
+  if (codexState.todayDate !== today) {
+    codexState.todayDate = today;
+    codexState.todayRounds = 0;
+  }
+  codexState.todayRounds += 1;
+  saveCodexState();
+}
+
+function saveCodexState() {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(codexState));
+  } catch {
+    // 저장소 제한 환경에서도 게임은 정상 진행
+  }
+}
+
+function unlockCharacterSlot(phraseId, slotIndex) {
+  const key = `${phraseId}:${slotIndex}`;
+  if (!codexState.unlockedSlots.includes(key)) {
+    codexState.unlockedSlots.push(key);
+    saveCodexState();
+  }
+}
+
+function markPhraseCompleted(phraseId) {
+  if (!codexState.completedPhrases.includes(phraseId)) {
+    codexState.completedPhrases.push(phraseId);
+    saveCodexState();
+  }
+}
+
+function getUnlockedCount() {
+  return codexState.unlockedSlots.length;
+}
+
+// ============================================================================
+// 화면 전환 및 UI 동기화
+// ============================================================================
+
+function showScreen(name) {
+  currentScreen = name;
+  Object.entries(screens).forEach(([key, el]) => {
+    el.classList.toggle('is-active', key === name);
+  });
+
+  if (name !== 'game') {
+    physics.clear();
+    clearTimers();
+  }
+  if (name !== 'game' && name !== 'result') {
+    screenFx.clear();
+  }
+}
+
+function clearTimers() {
+  if (guideTimerId) {
+    window.clearTimeout(guideTimerId);
+    guideTimerId = null;
+  }
+  if (transitionTimerId) {
+    window.clearTimeout(transitionTimerId);
+    transitionTimerId = null;
+  }
+  if (scoreCountRafId !== null) {
+    window.cancelAnimationFrame(scoreCountRafId);
+    scoreCountRafId = null;
+  }
+}
+
+function syncSoundButtons() {
+  const enabled = sound.isEnabled();
+  const buttons = document.querySelectorAll('.btn-sound');
+  buttons.forEach((btn) => {
+    btn.classList.toggle('is-muted', !enabled);
+    btn.setAttribute('aria-pressed', String(enabled));
+    const labelEl = btn.querySelector('.sound-label');
+    if (labelEl) {
+      labelEl.textContent = enabled ? '소리 켜짐' : '소리 꺼짐';
+    }
+  });
+}
+
+function refreshStartProgress() {
+  const count = getUnlockedCount();
+  els.startProgressCount.textContent = String(count);
+  els.startProgressFill.style.width = `${Math.min(100, count)}%`;
+
+  const today = getTodayDateKey();
+  const rounds = codexState.todayDate === today ? codexState.todayRounds : 0;
+  if (rounds > 0) {
+    els.startTodayBadge.textContent = `오늘 ${rounds}판 완주 · 두뇌 운동 중`;
+    els.startTodayBadge.hidden = false;
+  } else {
+    els.startTodayBadge.hidden = true;
+  }
+}
+
+function showToast(message, durationMs = 2000) {
+  els.toast.textContent = message;
+  els.toast.classList.add('is-visible');
+  if (toastTimerId) {
+    window.clearTimeout(toastTimerId);
+  }
+  toastTimerId = window.setTimeout(() => {
+    els.toast.classList.remove('is-visible');
+  }, durationMs);
+}
+
+function showGuide(message, isHint = false) {
+  els.guideBanner.textContent = message;
+  els.guideBanner.classList.toggle('is-hint', isHint);
+  els.guideBanner.classList.add('is-visible');
+
+  if (guideTimerId) {
+    window.clearTimeout(guideTimerId);
+  }
+  guideTimerId = window.setTimeout(() => {
+    els.guideBanner.classList.remove('is-visible');
+  }, 1500);
+}
+
+function hideGuideImmediately() {
+  if (guideTimerId) {
+    window.clearTimeout(guideTimerId);
+    guideTimerId = null;
+  }
+  els.guideBanner.classList.remove('is-visible', 'is-hint');
+  els.guideBanner.textContent = '';
+}
+
+function formatDurationKorean(totalSec) {
+  const sec = Math.max(1, Math.round(totalSec));
+  const min = Math.floor(sec / 60);
+  const rem = sec % 60;
+  if (min <= 0) return `${rem}초`;
+  if (rem === 0) return `${min}분`;
+  return `${min}분 ${rem}초`;
+}
+
+// ============================================================================
+// 게임 진행 로직
+// ============================================================================
+
+function selectRoundPhrases() {
+  const completedSet = new Set(codexState.completedPhrases);
+  const remaining = PHRASES.filter((p) => !completedSet.has(p.id));
+
+  if (remaining.length >= ROUND_SIZE) {
+    return remaining.slice(0, ROUND_SIZE);
+  }
+
+  if (remaining.length > 0) {
+    const fillerPool = shuffleArray(PHRASES.filter((p) => completedSet.has(p.id)));
+    return [...remaining, ...fillerPool.slice(0, ROUND_SIZE - remaining.length)];
+  }
+
+  return shuffleArray(PHRASES).slice(0, ROUND_SIZE);
+}
+
+function startRound(mode) {
+  sound.unlock();
+  sound.playClick();
+
+  session.mode = mode;
+  session.phrases = selectRoundPhrases();
+  session.phraseIndex = 0;
+  session.slotIndex = 0;
+  session.score = 0;
+  session.streak = 0;
+  session.lanternsLeft = 3;
+  session.isDoublePhrase = false;
+  session.roundMistakes = 0;
+  session.phraseMistakes = 0;
+  session.charWrongStreak = 0;
+  session.roundStartTime = performance.now();
+  session.phraseStartTime = session.roundStartTime;
+  session.unlockedBeforeRound = getUnlockedCount();
+  session.isAdvancing = false;
+
+  showScreen('game');
+  loadCurrentPhrase();
+}
+
+function updateStreakPill() {
+  const s = session.streak;
+  if (s < 2) {
+    els.streakPill.hidden = true;
+    els.streakPill.textContent = '';
+    return;
+  }
+  let label = `${s}연속 정답`;
+  if (s >= 12) {
+    label = `${s}연속 · 신의 손끝`;
+  } else if (s >= 8) {
+    label = `${s}연속 · 일필휘지`;
+  } else if (s >= 4) {
+    label = `${s}연속 · 척척박사`;
+  }
+  els.streakPill.textContent = label;
+  els.streakPill.hidden = false;
+}
+
+function updateLanternButton() {
+  els.lanternCount.textContent = `등불 ${session.lanternsLeft}`;
+  els.btnLanternHint.disabled = session.lanternsLeft <= 0;
+}
+
+function bumpScoreDisplay() {
+  els.gameScore.textContent = `${session.score}점`;
+  els.gameScore.classList.remove('is-bump');
+  void els.gameScore.offsetWidth;
+  els.gameScore.classList.add('is-bump');
+  if (scoreBumpTimerId) {
+    window.clearTimeout(scoreBumpTimerId);
+  }
+  scoreBumpTimerId = window.setTimeout(() => {
+    els.gameScore.classList.remove('is-bump');
+  }, 200);
+}
+
+function getSlotCenterClient(idx) {
+  const slots = els.stampSlots.querySelectorAll('.stamp-slot');
+  const slotEl = slots[idx];
+  if (!slotEl) return null;
+  const rect = slotEl.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  };
+}
+
+function loadCurrentPhrase() {
+  clearTimers();
+  hideGuideImmediately();
+  screenFx.clear();
+  els.phraseClearOverlay.classList.remove('is-visible');
+  els.clearSpeedSeal.hidden = true;
+
+  const phrase = session.phrases[session.phraseIndex];
+  session.phraseGen += 1;
+  session.slotIndex = 0;
+  session.phraseMistakes = 0;
+  session.charWrongStreak = 0;
+  session.phraseStartTime = performance.now();
+  session.isAdvancing = false;
+  session.isDoublePhrase = session.phraseIndex === session.phrases.length - 1;
+
+  els.gameProgress.textContent = `${ROUND_SIZE}문제 중 ${session.phraseIndex + 1}번째`;
+  els.gameScore.textContent = `${session.score}점`;
+
+  if (session.isDoublePhrase) {
+    els.phraseCategory.textContent = '마지막 문제 · 점수 두 배';
+    els.phraseCategory.classList.add('category-pill--double');
+  } else {
+    els.phraseCategory.textContent = phrase.category;
+    els.phraseCategory.classList.remove('category-pill--double');
+  }
+
+  updateStreakPill();
+  updateLanternButton();
+  els.meaningText.textContent = phrase.meaning;
+
+  resetStampSlots();
+
+  // 화면 레이아웃이 완전히 측정된 뒤 방울 10~12개 생성
+  window.requestAnimationFrame(() => {
+    if (currentScreen !== 'game') return;
+    physics.measure();
+    const { count } = computeBubbleLayoutParams(physics.width, physics.height);
+    const distractorCount = Math.max(6, Math.min(8, count - 4));
+    const distractors = getDistractorsForPhrase(phrase, distractorCount);
+
+    const bubbleItems = shuffleArray([
+      ...phrase.chars.map((c) => ({ hanja: c.hanja, eum: c.eum, isTarget: true })),
+      ...distractors.map((d) => ({ hanja: d.hanja, eum: d.eum, isTarget: false })),
+    ]);
+
+    physics.spawnBubbles(bubbleItems, session.mode);
+  });
+}
+
+function resetStampSlots() {
+  els.stampSlots.classList.remove('is-complete');
+  const slots = els.stampSlots.querySelectorAll('.stamp-slot');
+  slots.forEach((slotEl, idx) => {
+    slotEl.className = idx === 0 ? 'stamp-slot is-active' : 'stamp-slot';
+    slotEl.innerHTML = '<span class="slot-placeholder">?</span>';
+  });
+}
+
+function stampSlotAt(idx, charObj) {
+  const slots = els.stampSlots.querySelectorAll('.stamp-slot');
+  const slotEl = slots[idx];
+  if (!slotEl) return;
+
+  slotEl.classList.remove('is-active');
+  slotEl.classList.add('is-stamped');
+  slotEl.innerHTML = `<span class="stamp-hanja">${charObj.hanja}</span><span class="stamp-eum">${charObj.eum}</span>`;
+
+  if (idx + 1 < slots.length) {
+    slots[idx + 1].classList.add('is-active');
+  }
+}
+
+function handleBubbleTap(bubble) {
+  if (!bubble || !bubble.active || session.isAdvancing) return;
+
+  const phrase = session.phrases[session.phraseIndex];
+  const expected = phrase.chars[session.slotIndex];
+  if (!expected) return;
+
+  // 다다익선(多多益善) 등 중복 글자 안전 처리를 위해 인덱스 대신 한자 값으로 비교
+  if (bubble.hanja === expected.hanja) {
+    handleCorrectTap(bubble, phrase, expected);
+  } else {
+    handleWrongTap(bubble, phrase, expected);
+  }
+}
+
+function handleCorrectTap(bubble, phrase, expected) {
+  const targetSlotIdx = session.slotIndex;
+  const gen = session.phraseGen;
+  const bubbleCenter = physics.getBubbleCenterClient(bubble);
+  const slotCenter = getSlotCenterClient(targetSlotIdx);
+
+  session.streak += 1;
+  const basePts = session.isDoublePhrase ? CHAR_POINTS * 2 : CHAR_POINTS;
+  const streakBonus =
+    session.streak >= 12 ? 15 : session.streak >= 8 ? 10 : session.streak >= 4 ? 5 : 0;
+  const earnedPts = basePts + streakBonus;
+  const isGoldFx = session.isDoublePhrase || session.streak >= 4;
+
+  physics.popBubble(bubble, { scoreText: `+${earnedPts}`, isGold: isGoldFx });
+  physics.setHintHanja(null);
+  sound.playPop(session.streak - 1);
+
+  if (session.streak === 4 || session.streak === 8 || session.streak === 12) {
+    window.setTimeout(() => {
+      if (currentScreen === 'game') {
+        sound.playStreakChime();
+      }
+    }, 110);
+  }
+
+  if (typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(25);
+    } catch {
+      // 미지원 브라우저 무시
+    }
+  }
+
+  unlockCharacterSlot(phrase.id, targetSlotIdx);
+
+  session.score += earnedPts;
+  bumpScoreDisplay();
+  updateStreakPill();
+  session.charWrongStreak = 0;
+  session.slotIndex += 1;
+
+  const isPhraseDone = session.slotIndex >= phrase.chars.length;
+  if (isPhraseDone) {
+    session.isAdvancing = true;
+  }
+
+  const finalizeStamp = () => {
+    if (currentScreen !== 'game' || session.phraseGen !== gen) return;
+    stampSlotAt(targetSlotIdx, expected);
+    sound.playStamp(targetSlotIdx);
+
+    if (isPhraseDone) {
+      els.stampSlots.classList.add('is-complete');
+      transitionTimerId = window.setTimeout(() => {
+        if (currentScreen !== 'game' || session.phraseGen !== gen) return;
+        completeCurrentPhrase(phrase);
+      }, 170);
+    }
+  };
+
+  if (bubbleCenter && slotCenter) {
+    screenFx.launchSealOrb({
+      fromX: bubbleCenter.x,
+      fromY: bubbleCenter.y,
+      toX: slotCenter.x,
+      toY: slotCenter.y,
+      isGold: isGoldFx,
+      onArrive: finalizeStamp,
+    });
+  } else {
+    finalizeStamp();
+  }
+}
+
+function handleWrongTap(bubble, phrase, expected) {
+  session.roundMistakes += 1;
+  session.phraseMistakes += 1;
+  session.charWrongStreak += 1;
+  session.streak = 0;
+  updateStreakPill();
+
+  physics.shakeBubble(bubble);
+  sound.playWrong();
+
+  // 아직 남은 정답 글자 중 뒷순서 글자를 눌렀는지 확인
+  const remainingFutureChars = phrase.chars.slice(session.slotIndex + 1);
+  const isOutOfOrder = remainingFutureChars.some((c) => c.hanja === bubble.hanja);
+
+  if (isOutOfOrder && session.charWrongStreak === 1) {
+    showGuide('앞 글자부터 순서대로 눌러보세요', false);
+  } else if (session.slotIndex === 0) {
+    showGuide(`힌트: 다음 글자는 '${expected.eum}'${withRoJosa(expected.eum)} 시작합니다`, true);
+  } else {
+    showGuide(`힌트: 다음 글자는 '${expected.eum}'입니다`, true);
+  }
+
+  // 같은 자리에서 연속 2회 이상 실수 시 정답 방울에 황금빛 힌트 광채 표시
+  if (session.charWrongStreak >= 2) {
+    physics.setHintHanja(expected.hanja);
+    sound.playHintChime();
+  }
+}
+
+function handleLanternHint() {
+  if (currentScreen !== 'game' || session.isAdvancing || session.lanternsLeft <= 0) return;
+  const phrase = session.phrases[session.phraseIndex];
+  const expected = phrase && phrase.chars[session.slotIndex];
+  if (!expected) return;
+
+  sound.unlock();
+  session.lanternsLeft -= 1;
+  updateLanternButton();
+  physics.setHintHanja(expected.hanja);
+  sound.playHintChime();
+  showGuide('등불로 다음 글자를 밝혀드렸어요', true);
+}
+
+function completeCurrentPhrase(phrase) {
+  session.isAdvancing = true;
+  hideGuideImmediately();
+  markPhraseCompleted(phrase.id);
+
+  const phraseElapsedMs = performance.now() - session.phraseStartTime;
+  const earnedSpeedBonus = phraseElapsedMs <= SPEED_BONUS_LIMIT_MS && session.phraseMistakes === 0;
+
+  if (earnedSpeedBonus) {
+    const bonusPts = session.isDoublePhrase ? SPEED_BONUS_POINTS * 2 : SPEED_BONUS_POINTS;
+    session.score += bonusPts;
+    els.clearSpeedSeal.textContent = `신속 급제 +${bonusPts}점`;
+    bumpScoreDisplay();
+  }
+
+  physics.spawnCelebrationParticles(session.isDoublePhrase);
+  sound.playPhraseComplete(earnedSpeedBonus);
+
+  els.clearWordText.textContent = phrase.word;
+  els.clearHanjaText.textContent = phrase.hanja;
+  els.clearSpeedSeal.hidden = !earnedSpeedBonus;
+  els.phraseClearOverlay.classList.add('is-visible');
+
+  transitionTimerId = window.setTimeout(() => {
+    if (currentScreen !== 'game') return;
+    session.phraseIndex += 1;
+    if (session.phraseIndex < session.phrases.length) {
+      loadCurrentPhrase();
+    } else {
+      finishRound();
+    }
+  }, 1300);
+}
+
+// ============================================================================
+// 결과 화면 & 카톡 공유
+// ============================================================================
+
+function animateScoreCountUp(targetScore) {
+  if (scoreCountRafId !== null) {
+    window.cancelAnimationFrame(scoreCountRafId);
+    scoreCountRafId = null;
+  }
+  const start = performance.now();
+  const dur = 650;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    els.resultScore.textContent = `${Math.round(targetScore * eased)}점`;
+    if (t < 1 && currentScreen === 'result') {
+      scoreCountRafId = window.requestAnimationFrame(tick);
+    } else {
+      els.resultScore.textContent = `${targetScore}점`;
+      scoreCountRafId = null;
+    }
+  };
+  scoreCountRafId = window.requestAnimationFrame(tick);
+}
+
+function finishRound() {
+  incrementTodayRounds();
+  const totalElapsedSec = Math.max(1, Math.round((performance.now() - session.roundStartTime) / 1000));
+  const { title, subtitle } = getResultTitle({
+    score: session.score,
+    elapsedSec: totalElapsedSec,
+    mistakes: session.roundMistakes,
+    mode: session.mode,
+  });
+  const brainAge = calculateBrainAge({
+    elapsedSec: totalElapsedSec,
+    mistakes: session.roundMistakes,
+    mode: session.mode,
+  });
+
+  const totalUnlocked = getUnlockedCount();
+  const newlyUnlocked = Math.max(0, totalUnlocked - session.unlockedBeforeRound);
+  codexState.bestScore = Math.max(codexState.bestScore || 0, session.score);
+  saveCodexState();
+
+  void saveGameRecordToCloud({
+    mode: session.mode,
+    score: session.score,
+    elapsedSec: totalElapsedSec,
+    mistakes: session.roundMistakes,
+    brainAge,
+    title,
+    unlockedCount: totalUnlocked,
+  });
+  void syncProgressToCloud(codexState, codexState.bestScore);
+
+  lastShareSummary = {
+    title,
+    brainAge,
+    totalUnlocked,
+  };
+
+  els.resultTitle.textContent = title;
+  els.resultTitle.classList.remove('is-slamming');
+  void els.resultTitle.offsetWidth;
+  els.resultTitle.classList.add('is-slamming');
+
+  els.resultSubtitle.textContent = subtitle;
+  els.resultBrainAge.textContent = `${brainAge}세`;
+  els.resultScore.textContent = '0점';
+  els.resultTime.textContent = formatDurationKorean(totalElapsedSec);
+  els.resultMistakes.textContent = `${session.roundMistakes}회`;
+
+  els.resultPhrases.innerHTML = '';
+  for (const p of session.phrases) {
+    const li = document.createElement('li');
+    li.className = 'result-phrase-item';
+    li.innerHTML = `<span class="result-phrase-word">${p.word}</span><span class="result-phrase-hanja">${p.hanja}</span>`;
+    els.resultPhrases.appendChild(li);
+  }
+
+  if (newlyUnlocked > 0) {
+    els.resultCodexSummary.textContent = `이번 판으로 ${newlyUnlocked}자 추가! 누적 ${totalUnlocked} / 100자`;
+  } else {
+    els.resultCodexSummary.textContent = `누적 ${totalUnlocked} / 100자 정복 완료`;
+  }
+  els.resultProgressFill.style.width = `${Math.min(100, totalUnlocked)}%`;
+
+  showScreen('result');
+  refreshStartProgress();
+  animateScoreCountUp(session.score);
+  screenFx.spawnResultCelebration();
+  sound.playFanfare();
+}
+
+async function copyTextSafely(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // 인앱 브라우저에서 권한 거부 시 textarea 폴백 사용
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+  textarea.style.top = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, text.length);
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  document.body.removeChild(textarea);
+  return copied;
+}
+
+async function handleShareResult() {
+  sound.unlock();
+  sound.playClick();
+
+  const summary = lastShareSummary || {
+    title: '꾸준한 선비',
+    brainAge: 36,
+    totalUnlocked: getUnlockedCount(),
+  };
+
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const shareUrl = isHttp ? window.location.href.split('#')[0] : '';
+  const suffix = isHttp ? `👉 ${shareUrl}` : '👉 꾹꾹 100자문';
+  const message = `📜 [꾹꾹 100자문] 오늘 저는 '${summary.title}' 했습니다! (두뇌 나이 ${summary.brainAge}세 · 누적 ${summary.totalUnlocked}/100자 정복) ${suffix}`;
+
+  const copied = await copyTextSafely(message);
+  if (copied) {
+    showToast('결과가 복사되었습니다! 카톡방에 붙여넣기 하세요', 2000);
+  } else {
+    showToast('공유 창에서 결과를 전달해 보세요', 2000);
+  }
+
+  if (typeof navigator.share === 'function') {
+    try {
+      const shareData = isHttp
+        ? { title: '꾹꾹 100자문', text: message, url: shareUrl }
+        : { title: '꾹꾹 100자문', text: message };
+      await navigator.share(shareData);
+    } catch (err) {
+      if (err && err.name !== 'AbortError' && !copied) {
+        showToast('결과 복사에 실패했습니다. 다시 눌러주세요', 2000);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 100자 도감 화면
+// ============================================================================
+
+function openCodex(fromScreen) {
+  sound.playClick();
+  previousScreenBeforeCodex = fromScreen;
+  resetClearCodexButton();
+  renderCodex();
+  showScreen('codex');
+}
+
+function renderCodex() {
+  const unlockedSet = new Set(codexState.unlockedSlots);
+  const total = unlockedSet.size;
+  els.codexCount.textContent = `${total} / 100자`;
+
+  els.codexList.innerHTML = '';
+
+  const groups = [
+    { heading: '천자문 명구 (1~10)', items: PHRASES.slice(0, 10) },
+    { heading: '생활 사자성어 (11~25)', items: PHRASES.slice(10) },
+  ];
+
+  for (const group of groups) {
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'codex-group-title';
+    titleEl.textContent = group.heading;
+    els.codexList.appendChild(titleEl);
+
+    for (const phrase of group.items) {
+      let phraseUnlocked = 0;
+      const cellsHtml = phrase.chars
+        .map((c, idx) => {
+          const unlocked = unlockedSet.has(`${phrase.id}:${idx}`);
+          if (unlocked) phraseUnlocked += 1;
+          return `
+            <div class="codex-cell ${unlocked ? 'is-unlocked' : ''}">
+              <span class="codex-cell-hanja">${unlocked ? c.hanja : '?'}</span>
+              <span class="codex-cell-eum">${c.eum}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const card = document.createElement('article');
+      card.className = 'codex-card';
+      card.innerHTML = `
+        <div class="codex-card-top">
+          <span class="codex-card-num">${phrase.id}번 · ${phrase.word}</span>
+          <span class="codex-card-status">${phraseUnlocked === 4 ? '정복 완료' : `${phraseUnlocked} / 4자`}</span>
+        </div>
+        <div class="codex-stamps">${cellsHtml}</div>
+        <p class="codex-meaning">${phrase.meaning}</p>
+      `;
+      els.codexList.appendChild(card);
+    }
+  }
+}
+
+function resetClearCodexButton() {
+  if (clearCodexArmTimerId) {
+    window.clearTimeout(clearCodexArmTimerId);
+    clearCodexArmTimerId = null;
+  }
+  els.btnClearCodex.classList.remove('is-confirming');
+  els.btnClearCodex.textContent = '도감 기록 비우기';
+}
+
+function handleClearCodex() {
+  sound.playClick();
+  if (!els.btnClearCodex.classList.contains('is-confirming')) {
+    els.btnClearCodex.classList.add('is-confirming');
+    els.btnClearCodex.textContent = '정말 비우시려면 한 번 더 누르세요';
+    clearCodexArmTimerId = window.setTimeout(resetClearCodexButton, 3500);
+    return;
+  }
+
+  codexState = {
+    unlockedSlots: [],
+    completedPhrases: [],
+    todayDate: getTodayDateKey(),
+    todayRounds: codexState.todayRounds || 0,
+    bestScore: codexState.bestScore || 0,
+  };
+  saveCodexState();
+  void syncProgressToCloud(codexState, codexState.bestScore);
+  resetClearCodexButton();
+  renderCodex();
+  refreshStartProgress();
+  showToast('도감 기록을 새로 비웠습니다', 2000);
+}
+
+// ============================================================================
+// 이벤트 연결 & 카톡 인앱 브라우저 방어 초기화
+// ============================================================================
+
+function bindEvents() {
+  // 첫 터치 시 Web Audio Context 자동 잠금 해제
+  const unlockOnce = () => {
+    sound.unlock();
+  };
+  document.addEventListener('pointerdown', unlockOnce, { passive: true, once: true });
+  document.addEventListener('touchstart', unlockOnce, { passive: true, once: true });
+
+  // iOS/카톡 인앱 브라우저 핀치 확대 및 길게 누르기 메뉴 차단
+  document.addEventListener('gesturestart', (e) => {
+    e.preventDefault();
+  });
+  els.bubbleStage.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
+
+  // 게임판 방울 단일 터치 (원탭) — 즉각 반응을 위해 pointerdown 처리
+  els.bubbleStage.addEventListener('pointerdown', (e) => {
+    if (currentScreen !== 'game' || session.isAdvancing) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    sound.unlock();
+    const hit = physics.findBubbleAt(e.clientX, e.clientY);
+    if (hit) {
+      e.preventDefault();
+      handleBubbleTap(hit);
+    } else {
+      physics.spawnWaterRipple(e.clientX, e.clientY);
+      sound.playWaterTap();
+    }
+  });
+
+  // 키보드(접근성) 엔터/스페이스 클릭 지원 (pointerdown 중복 방지)
+  els.bubbleLayer.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    const btn = e.target.closest('.bubble');
+    if (!btn) return;
+    const matched = physics.bubbles.find((b) => b.el === btn && b.active);
+    if (matched) {
+      handleBubbleTap(matched);
+    }
+  });
+
+  // 시작 화면 버튼
+  els.btnModeEasy.addEventListener('click', () => startRound('easy'));
+  els.btnModeHard.addEventListener('click', () => startRound('hard'));
+  els.btnOpenCodex.addEventListener('click', () => openCodex('start'));
+
+  // 소리 켜기/끄기 토글
+  const toggleSound = () => {
+    sound.setEnabled(!sound.isEnabled());
+    syncSoundButtons();
+    if (sound.isEnabled()) {
+      sound.playClick();
+    }
+  };
+  els.btnSoundStart.addEventListener('click', toggleSound);
+  els.btnSoundGame.addEventListener('click', toggleSound);
+
+  // 게임 상단 및 등불 버튼
+  els.btnLanternHint.addEventListener('click', handleLanternHint);
+  els.btnGameHome.addEventListener('click', () => {
+    sound.playClick();
+    refreshStartProgress();
+    showScreen('start');
+  });
+
+  // 결과 화면 버튼
+  els.btnShare.addEventListener('click', handleShareResult);
+  els.btnNextRound.addEventListener('click', () => startRound(session.mode));
+  els.btnResultCodex.addEventListener('click', () => openCodex('result'));
+  els.btnResultHome.addEventListener('click', () => {
+    sound.playClick();
+    refreshStartProgress();
+    showScreen('start');
+  });
+
+  // 도감 화면 버튼
+  els.btnCloseCodex.addEventListener('click', () => {
+    sound.playClick();
+    resetClearCodexButton();
+    showScreen(previousScreenBeforeCodex);
+  });
+  els.btnClearCodex.addEventListener('click', handleClearCodex);
+
+  // 화면 크기 변경 대응
+  window.addEventListener('resize', () => {
+    screenFx.measure();
+    if (currentScreen === 'game') {
+      physics.resize();
+    }
+  });
+}
+
+async function hydrateFromCloud() {
+  if (!isSupabaseConfigured()) return;
+  const cloud = await fetchCloudProgress();
+  if (!cloud) return;
+
+  const slotSet = new Set(codexState.unlockedSlots);
+  if (Array.isArray(cloud.unlocked_slots)) {
+    cloud.unlocked_slots.forEach((s) => {
+      if (typeof s === 'string') slotSet.add(s);
+    });
+  }
+
+  const phraseSet = new Set(codexState.completedPhrases);
+  if (Array.isArray(cloud.completed_phrases)) {
+    cloud.completed_phrases.forEach((id) => {
+      if (Number.isFinite(id)) phraseSet.add(id);
+    });
+  }
+
+  codexState.unlockedSlots = Array.from(slotSet);
+  codexState.completedPhrases = Array.from(phraseSet);
+  if (cloud.today_date === getTodayDateKey() && Number.isFinite(cloud.today_rounds)) {
+    codexState.todayRounds = Math.max(codexState.todayRounds || 0, cloud.today_rounds);
+  }
+  if (Number.isFinite(cloud.best_score)) {
+    codexState.bestScore = Math.max(codexState.bestScore || 0, cloud.best_score);
+  }
+  saveCodexState();
+  refreshStartProgress();
+  if (currentScreen === 'codex') {
+    renderCodex();
+  }
+}
+
+function init() {
+  syncSoundButtons();
+  refreshStartProgress();
+  bindEvents();
+  showScreen('start');
+  void hydrateFromCloud();
+}
+
+init();

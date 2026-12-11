@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F1E7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+
+  <title>꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐</title>
+  <meta name="description" content="천자문과 사자성어 100자를 손끝으로 꾹꾹! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
+
+  <!-- 카카오톡 미리보기용 Open Graph 태그 -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐">
+  <meta property="og:description" content="천자문과 사자성어 100자를 손끝으로 꾹꾹! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
+
+  <!-- 외부 이미지 없이 인라인 SVG 낙관 파비콘 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E7'/%3E%3Crect x='8' y='8' width='48' height='48' rx='10' fill='%23C83E37'/%3E%3Crect x='12' y='12' width='40' height='40' rx='7' fill='none' stroke='%23FFF8F0' stroke-width='2'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='serif' font-weight='800' font-size='30' fill='%23FFF8F0'%3E%E7%99%BE%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <main id="app" aria-label="꾹꾹 100자문 게임">
+
+    <!-- 1. 시작 화면 -->
+    <section id="screen-start" class="screen is-active" aria-label="시작 화면">
+      <div class="start-inner">
+        <header class="start-header">
+          <div class="brand-seal" aria-hidden="true">
+            <svg viewBox="0 0 72 72" width="64" height="64" role="img" aria-label="낙관 도장">
+              <rect x="4" y="4" width="64" height="64" rx="12" fill="#C83E37"/>
+              <rect x="9" y="9" width="54" height="54" rx="8" fill="none" stroke="#FFF9F2" stroke-width="2"/>
+              <text x="36" y="33" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">꾹</text>
+              <text x="36" y="55" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">꾹</text>
+            </svg>
+          </div>
+          <h1 class="brand-title">꾹꾹 100자문</h1>
+          <p class="brand-subtitle">천자문과 사자성어, 손끝으로 채우는 100자</p>
+          <p id="start-today-badge" class="today-badge" hidden></p>
+        </header>
+
+        <div class="mode-list" role="group" aria-label="난이도 선택">
+          <button type="button" id="btn-mode-easy" class="mode-card mode-card--easy">
+            <div class="mode-card-text">
+              <div class="mode-title-row">
+                <span class="mode-label">[쉬운 맛]</span>
+                <span class="mode-badge">추천</span>
+              </div>
+              <span class="mode-desc">글자 + 한자 함께 보기</span>
+            </div>
+            <div class="mode-preview-bubble" aria-hidden="true">
+              <span class="preview-hanja">天</span>
+              <span class="preview-eum">천</span>
+            </div>
+          </button>
+
+          <button type="button" id="btn-mode-hard" class="mode-card mode-card--hard">
+            <div class="mode-card-text">
+              <div class="mode-title-row">
+                <span class="mode-label">[고수 맛]</span>
+              </div>
+              <span class="mode-desc">한자만 보고 맞히기</span>
+            </div>
+            <div class="mode-preview-bubble mode-preview-bubble--hard" aria-hidden="true">
+              <span class="preview-hanja">天</span>
+            </div>
+          </button>
+        </div>
+
+        <footer class="start-footer">
+          <div class="progress-card">
+            <div class="progress-text-row">
+              <span>나의 100자 정복 현황</span>
+              <span class="progress-count-text"><strong id="start-progress-count">0</strong> / 100자</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="start-progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="start-actions">
+            <button type="button" id="btn-open-codex" class="btn-secondary">
+              <svg class="icon-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M9.5 7h5M9.5 11h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>100자 도감</span>
+            </button>
+
+            <button type="button" id="btn-sound-start" class="btn-secondary btn-sound" aria-pressed="true">
+              <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+                <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+                <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="sound-label">소리 켜짐</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 2. 게임 진행 화면 -->
+    <section id="screen-game" class="screen" aria-label="문제 풀기 화면">
+      <header class="game-topbar">
+        <button type="button" id="btn-game-home" class="topbar-btn">처음으로</button>
+        <div id="game-progress" class="topbar-progress" aria-live="polite">5문제 중 1번째</div>
+        <div class="topbar-right">
+          <span id="game-score" class="topbar-score">0점</span>
+          <button type="button" id="btn-sound-game" class="topbar-btn topbar-btn--sound btn-sound" aria-label="소리 켜기 또는 끄기" aria-pressed="true">
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+              <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+              <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="sound-short-label">소리</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="question-board" aria-label="문제 뜻풀이와 도장 칸">
+        <div class="phrase-meta">
+          <span id="phrase-category" class="category-pill">천자문 명구</span>
+          <span id="streak-pill" class="streak-pill" hidden></span>
+          <button type="button" id="btn-lantern-hint" class="lantern-btn" aria-label="등불 도움말 사용하기">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M12 2.5v2.2M8.5 5.5h7l1.8 3.2v5.6L15.5 17.5h-7L6.7 14.3V8.7L8.5 5.5Z" fill="#FFF2C2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 17.5v3.5M9.5 11.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span id="lantern-count">등불 3</span>
+          </button>
+        </div>
+        <h2 id="meaning-text" class="meaning-text">하늘은 검고 땅은 누렇다</h2>
+
+        <div id="stamp-slots" class="stamp-slots" aria-label="정답 도장 칸">
+          <div class="stamp-slot is-active" data-index="0"><span class="slot-placeholder">?</span></div>
+          <div class="stamp-slot" data-index="1"><span class="slot-placeholder">?</span></div>
+          <div class="stamp-slot" data-index="2"><span class="slot-placeholder">?</span></div>
+          <div class="stamp-slot" data-index="3"><span class="slot-placeholder">?</span></div>
+        </div>
+
+        <div id="guide-banner" class="guide-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="bubble-stage" class="bubble-stage" aria-label="한자 방울 영역">
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+        <div id="bubble-layer" class="bubble-layer"></div>
+
+        <div id="phrase-clear-overlay" class="phrase-clear-overlay" aria-hidden="true">
+          <div class="phrase-clear-card">
+            <div id="clear-word-text" class="clear-word-text">천지현황</div>
+            <div id="clear-hanja-text" class="clear-hanja-text">天地玄黃</div>
+            <div id="clear-speed-seal" class="clear-speed-seal" hidden>신속 급제 +50점</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="screen-result" class="screen" aria-label="결과 화면">
+      <div class="screen-scroll">
+        <div class="result-card">
+          <div class="result-seal-header">
+            <div id="result-title" class="result-title-seal">장원급제</div>
+            <p id="result-subtitle" class="result-subtitle">막힘없이 척척 풀어낸 빛나는 실력입니다</p>
+          </div>
+
+          <div class="brain-age-box">
+            <span class="brain-age-label">오늘의 두뇌 반응 나이</span>
+            <strong id="result-brain-age" class="brain-age-value">34세</strong>
+          </div>
+
+          <div class="result-stats" role="list">
+            <div class="stat-box" role="listitem">
+              <span class="stat-label">총점</span>
+              <strong id="result-score" class="stat-value">0점</strong>
+            </div>
+            <div class="stat-box" role="listitem">
+              <span class="stat-label">완주 시간</span>
+              <strong id="result-time" class="stat-value">0초</strong>
+            </div>
+            <div class="stat-box" role="listitem">
+              <span class="stat-label">실수 횟수</span>
+              <strong id="result-mistakes" class="stat-value">0회</strong>
+            </div>
+          </div>
+
+          <div class="result-section">
+            <h3 class="result-section-title">방금 정복한 다섯 구절</h3>
+            <ul id="result-phrases" class="result-phrases-list"></ul>
+          </div>
+
+          <div class="result-codex-box">
+            <p id="result-codex-summary" class="result-codex-summary">이번 판으로 20자 추가! 누적 20 / 100자</p>
+            <div class="progress-track" aria-hidden="true">
+              <div id="result-progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-share" class="btn-share">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 3.5c-5.25 0-9.5 3.32-9.5 7.41 0 2.66 1.78 5 4.46 6.32l-.96 3.52 4.02-2.66c.64.09 1.3.14 1.98.14 5.25 0 9.5-3.32 9.5-7.41S17.25 3.5 12 3.5Z" fill="currentColor"/>
+            </svg>
+            <span>카톡방에 결과 자랑하기</span>
+          </button>
+
+          <div class="result-actions">
+            <button type="button" id="btn-next-round" class="btn-primary">이어서 다음 5문제 풀기</button>
+            <div class="result-actions-row">
+              <button type="button" id="btn-result-codex" class="btn-secondary">100자 도감 보기</button>
+              <button type="button" id="btn-result-home" class="btn-secondary">처음으로</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 100자 도감 화면 -->
+    <section id="screen-codex" class="screen" aria-label="100자 도감 화면">
+      <header class="codex-header">
+        <div class="codex-title-group">
+          <h2 class="codex-title">100자 도감</h2>
+          <span id="codex-count" class="codex-count">0 / 100자</span>
+        </div>
+        <button type="button" id="btn-close-codex" class="topbar-btn">닫기</button>
+      </header>
+
+      <div class="screen-scroll codex-scroll">
+        <div id="codex-list" class="codex-list"></div>
+        <div class="codex-footer">
+          <button type="button" id="btn-clear-codex" class="btn-clear-codex">도감 기록 비우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 전역 시각 효과 오버레이 캔버스 (날아가는 인주 빛방울 · 매화 꽃잎) -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- 전역 안내 토스트 -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
