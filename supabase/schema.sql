@@ -13,6 +13,7 @@ create table if not exists lett_100.player_progress (
   completed_phrases jsonb not null default '[]'::jsonb,
   today_date text not null default '',
   today_rounds integer not null default 0 check (today_rounds >= 0),
+  total_score integer not null default 0 check (total_score >= 0),
   best_score integer not null default 0 check (best_score >= 0),
   first_visit_date text not null default '',
   last_visit_date text not null default '',
@@ -37,6 +38,7 @@ alter table lett_100.player_progress
   add column if not exists total_play_sec integer not null default 0,
   add column if not exists total_correct integer not null default 0,
   add column if not exists total_mistakes integer not null default 0,
+  add column if not exists total_score integer not null default 0,
   add column if not exists stage_level integer not null default 1;
 
 -- 2. 판별(5문제 완주) 기록
@@ -115,6 +117,7 @@ create policy "lett100_progress_insert"
   with check (
     char_length(player_id) between 8 and 80
     and today_rounds >= 0
+    and total_score >= 0
     and best_score >= 0
   );
 
@@ -127,6 +130,7 @@ create policy "lett100_progress_update"
   with check (
     char_length(player_id) between 8 and 80
     and today_rounds >= 0
+    and total_score >= 0
     and best_score >= 0
   );
 

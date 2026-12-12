@@ -63,6 +63,7 @@ export async function syncProgressToCloud(codexState, stageLevel = 1) {
           completed_phrases: codexState.completedPhrases || [],
           today_date: codexState.todayDate || '',
           today_rounds: Math.max(0, codexState.todayRounds || 0),
+          total_score: Math.max(0, codexState.totalScore || 0),
           best_score: Math.max(0, codexState.bestScore || 0),
           first_visit_date: codexState.firstVisitDate || '',
           last_visit_date: codexState.lastVisitDate || '',
@@ -170,7 +171,7 @@ export async function fetchCloudProgress() {
     const { data, error } = await supabase
       .from('player_progress')
       .select(
-        'nickname, unlocked_slots, completed_phrases, today_date, today_rounds, best_score, first_visit_date, last_visit_date, visit_days, visit_count, total_games, total_play_sec, total_correct, total_mistakes, stage_level'
+        'nickname, unlocked_slots, completed_phrases, today_date, today_rounds, total_score, best_score, first_visit_date, last_visit_date, visit_days, visit_count, total_games, total_play_sec, total_correct, total_mistakes, stage_level'
       )
       .eq('player_id', playerId)
       .maybeSingle();

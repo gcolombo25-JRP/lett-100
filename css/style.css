@@ -139,8 +139,8 @@ button:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  padding: clamp(18px, 3.5vh, 32px) 20px clamp(18px, 3vh, 28px);
-  gap: 14px;
+  padding: clamp(12px, 2.2vh, 22px) 18px clamp(12px, 2.2vh, 22px);
+  gap: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -148,14 +148,14 @@ button:focus-visible {
 
 .start-header {
   text-align: center;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .brand-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   filter: drop-shadow(0 4px 10px rgba(200, 62, 55, 0.22));
 }
 
@@ -194,17 +194,17 @@ button:focus-visible {
 .mode-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .mode-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  min-height: 104px;
-  padding: 18px 20px;
+  min-height: 88px;
+  padding: 14px 18px;
   background-color: var(--bg-hanji-card);
   border: 2px solid var(--border-hanji);
   border-radius: 20px;

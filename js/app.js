@@ -196,6 +196,7 @@ function loadCodexState() {
     totalPlaySec: 0,
     totalCorrect: 0,
     totalMistakes: 0,
+    totalScore: 0,
     bestScore: 0,
   };
   try {
@@ -219,6 +220,7 @@ function loadCodexState() {
       totalPlaySec: Number.isFinite(parsed.totalPlaySec) ? parsed.totalPlaySec : 0,
       totalCorrect: Number.isFinite(parsed.totalCorrect) ? parsed.totalCorrect : 0,
       totalMistakes: Number.isFinite(parsed.totalMistakes) ? parsed.totalMistakes : 0,
+      totalScore: Number.isFinite(parsed.totalScore) ? parsed.totalScore : 0,
       bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
     };
   } catch {
@@ -363,7 +365,7 @@ function refreshStartProgress() {
 
   const visitDays = Math.max(1, codexState.visitDays || 1);
   const visitCount = Math.max(1, codexState.visitCount || 1);
-  const isReturning = codexState.hasSeenWelcome || visitCount > 1 || visitDays > 1;
+  const isReturning = visitCount > 1 || visitDays > 1;
 
   els.greetingHeadline.textContent = isReturning
     ? `다시 오셨네요, ${codexState.nickname}님!`
@@ -373,7 +375,9 @@ function refreshStartProgress() {
     ? `출석 ${visitDays}일차 · 현재 ${stage.label} (${stage.title})`
     : `첫 방문 · 현재 ${stage.label} (${stage.title})`;
 
-  els.greetingStats.textContent = `누적 접속 ${visitCount}회 · 완주 ${codexState.totalGames || 0}판 · 최고 ${codexState.bestScore || 0}점`;
+  const totalScoreText = (codexState.totalScore || 0).toLocaleString('ko-KR');
+  const bestScoreText = (codexState.bestScore || 0).toLocaleString('ko-KR');
+  els.greetingStats.textContent = `접속 ${visitCount}회 · 완주 ${codexState.totalGames || 0}판 · 누적 ${totalScoreText}점 · 최고 ${bestScoreText}점`;
 
   const today = getTodayDateKey();
   const rounds = codexState.todayDate === today ? codexState.todayRounds : 0;
@@ -806,6 +810,7 @@ function finishRound() {
   codexState.totalPlaySec = (codexState.totalPlaySec || 0) + totalElapsedSec;
   codexState.totalCorrect = (codexState.totalCorrect || 0) + ROUND_SIZE * 4;
   codexState.totalMistakes = (codexState.totalMistakes || 0) + session.roundMistakes;
+  codexState.totalScore = (codexState.totalScore || 0) + session.score;
   codexState.bestScore = Math.max(codexState.bestScore || 0, session.score);
   saveCodexState();
 
@@ -1136,12 +1141,6 @@ function handleConfirmExit() {
 
   els.goodbyeSummaryText.textContent = `${codexState.nickname}님 · 출석 ${days}일차 · ${stage.label} (${count}/100자 정복)`;
   showScreen('goodbye');
-
-  try {
-    window.close();
-  } catch {
-    // 브라우저 보안 정책으로 닫히지 않으면 종료 인사 화면 유지
-  }
 }
 
 // ============================================================================
@@ -1339,6 +1338,9 @@ async function hydrateFromCloud() {
   }
   if (cloud.today_date === getTodayDateKey() && Number.isFinite(cloud.today_rounds)) {
     codexState.todayRounds = Math.max(codexState.todayRounds || 0, cloud.today_rounds);
+  }
+  if (Number.isFinite(cloud.total_score)) {
+    codexState.totalScore = Math.max(codexState.totalScore || 0, cloud.total_score);
   }
   if (Number.isFinite(cloud.best_score)) {
     codexState.bestScore = Math.max(codexState.bestScore || 0, cloud.best_score);
