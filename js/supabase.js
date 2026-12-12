@@ -148,7 +148,7 @@ export async function logVisitToCloud({
         nickname: (nickname || '선비').slice(0, 12),
         visit_day: Math.max(1, visitDay || 1),
         stage_level: Math.max(1, Math.min(50, stageLevel || 1)),
-        unlocked_count: Math.max(0, Math.min(100, unlockedCount || 0)),
+        unlocked_count: Math.max(0, Math.min(5000, unlockedCount || 0)),
         is_first_visit: Boolean(isFirstVisit),
         referrer,
         user_agent: userAgent,
@@ -180,5 +180,88 @@ export async function fetchCloudProgress() {
     return data;
   } catch {
     return null;
+  }
+}
+
+export async function fetchVisitorStats() {
+  if (!supabase) {
+    return { configured: false };
+  }
+  try {
+    const kstOffsetMs = 9 * 60 * 60 * 1000;
+    const toKstDate = (iso) =>
+      new Date(new Date(iso).getTime() + kstOffsetMs).toISOString().slice(0, 10);
+    const toKstTime = (iso) =>
+      new Date(new Date(iso).getTime() + kstOffsetMs).toISOString().slice(11, 16);
+    const todayKst = new Date(Date.now() + kstOffsetMs).toISOString().slice(0, 10);
+
+    const [visitsRes, playersRes, gamesRes] = await Promise.all([
+      supabase
+        .from('visit_logs')
+        .select('player_id, nickname, visit_day, stage_level, unlocked_count, is_first_visit, viewport, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200),
+      supabase
+        .from('player_progress')
+        .select('player_id, nickname, today_date, today_rounds, visit_days, visit_count, total_games, best_score, unlocked_slots, last_visit_date, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(200),
+      supabase
+        .from('game_records')
+        .select('player_id, nickname, score, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200),
+    ]);
+
+    if (visitsRes.error) {
+      return { configured: true, error: visitsRes.error.message };
+    }
+
+    const visits = visitsRes.data || [];
+    const players = playersRes.data || [];
+    const games = gamesRes.data || [];
+
+    const todayVisits = visits.filter((v) => v.created_at && toKstDate(v.created_at) === todayKst);
+    const todayUniqueIds = new Set(todayVisits.map((v) => v.player_id));
+    const todayNewCount = todayVisits.filter((v) => v.is_first_visit).length;
+    const todayGamesCount = games.filter((g) => g.created_at && toKstDate(g.created_at) === todayKst).length;
+
+    const todayPlayers = players
+      .filter((p) => p.today_date === todayKst || p.last_visit_date === todayKst)
+      .slice(0, 30)
+      .map((p) => ({
+        nickname: p.nickname || '선비',
+        todayRounds: p.today_rounds || 0,
+        totalGames: p.total_games || 0,
+        bestScore: p.best_score || 0,
+        visitCount: p.visit_count || 1,
+        unlockedCount: Array.isArray(p.unlocked_slots) ? p.unlocked_slots.length : 0,
+      }));
+
+    const recentVisits = visits.slice(0, 30).map((v) => ({
+      dateKst: v.created_at ? toKstDate(v.created_at) : '',
+      timeKst: v.created_at ? toKstTime(v.created_at) : '',
+      nickname: v.nickname || '선비',
+      visitDay: v.visit_day || 1,
+      unlockedCount: v.unlocked_count || 0,
+      isFirst: Boolean(v.is_first_visit),
+      viewport: v.viewport || '-',
+    }));
+
+    return {
+      configured: true,
+      todayKst,
+      summary: {
+        todayUniqueVisitors: todayUniqueIds.size,
+        todayNewVisitors: todayNewCount,
+        todayVisitEvents: todayVisits.length,
+        todayGamesCompleted: todayGamesCount,
+        totalPlayers: players.length,
+      },
+      todayPlayers,
+      recentVisits,
+    };
+  } catch (err) {
+    return { configured: true, error: err?.message || '통계 조회 실패' };
   }
 }

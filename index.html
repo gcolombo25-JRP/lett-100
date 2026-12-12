@@ -360,6 +360,52 @@
       </div>
     </section>
 
+    <!-- 7. 관리자용 방문자 현황 통계 화면 ([창 닫고 종료하기] 5초 길게 누르기) -->
+    <section id="screen-stats" class="screen" aria-label="방문자 현황 통계">
+      <header class="codex-header">
+        <div class="codex-title-group">
+          <h2 class="codex-title">방문자 현황</h2>
+          <span id="stats-date-badge" class="codex-count">오늘</span>
+        </div>
+        <div class="stats-header-actions">
+          <button type="button" id="btn-refresh-stats" class="topbar-btn">새로고침</button>
+          <button type="button" id="btn-close-stats" class="topbar-btn">닫기</button>
+        </div>
+      </header>
+
+      <div class="screen-scroll stats-scroll">
+        <div id="stats-status-msg" class="stats-status-msg">통계를 불러오는 중입니다...</div>
+        <div id="stats-summary-grid" class="stats-summary-grid" hidden>
+          <div class="stat-box">
+            <span class="stat-label">오늘 순 방문</span>
+            <strong id="stat-today-unique" class="stat-value">0명</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">오늘 첫 방문</span>
+            <strong id="stat-today-new" class="stat-value">0명</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">오늘 완주</span>
+            <strong id="stat-today-games" class="stat-value">0판</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">누적 사용자</span>
+            <strong id="stat-total-players" class="stat-value">0명</strong>
+          </div>
+        </div>
+
+        <section class="stats-panel" aria-label="오늘 활동 사용자">
+          <h3 class="stats-panel-title">오늘 활동 사용자</h3>
+          <ul id="stats-active-list" class="stats-list"></ul>
+        </section>
+
+        <section class="stats-panel" aria-label="최근 접속 로그">
+          <h3 class="stats-panel-title">최근 접속 로그 (최신 30건)</h3>
+          <ul id="stats-recent-list" class="stats-list"></ul>
+        </section>
+      </div>
+    </section>
+
     <!-- 첫 방문 환영 & 간단 소개 모달 -->
     <div id="modal-welcome" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title" hidden>
       <div class="modal-card">

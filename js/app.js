@@ -20,6 +20,7 @@ import { sound } from './audio.js';
 import { BubbleStageEngine, ScreenFxEngine, computeBubbleLayoutParams } from './physics.js';
 import {
   fetchCloudProgress,
+  fetchVisitorStats,
   isSupabaseConfigured,
   logVisitToCloud,
   saveGameRecordToCloud,
@@ -41,6 +42,7 @@ const screens = {
   codex: document.getElementById('screen-codex'),
   share: document.getElementById('screen-share'),
   goodbye: document.getElementById('screen-goodbye'),
+  stats: document.getElementById('screen-stats'),
 };
 
 const els = {
@@ -110,6 +112,18 @@ const els = {
   goodbyeNoteText: document.getElementById('goodbye-note-text'),
   btnCloseWindow: document.getElementById('btn-close-window'),
   btnReopenApp: document.getElementById('btn-reopen-app'),
+
+  statsDateBadge: document.getElementById('stats-date-badge'),
+  statsStatusMsg: document.getElementById('stats-status-msg'),
+  statsSummaryGrid: document.getElementById('stats-summary-grid'),
+  statTodayUnique: document.getElementById('stat-today-unique'),
+  statTodayNew: document.getElementById('stat-today-new'),
+  statTodayGames: document.getElementById('stat-today-games'),
+  statTotalPlayers: document.getElementById('stat-total-players'),
+  statsActiveList: document.getElementById('stats-active-list'),
+  statsRecentList: document.getElementById('stats-recent-list'),
+  btnRefreshStats: document.getElementById('btn-refresh-stats'),
+  btnCloseStats: document.getElementById('btn-close-stats'),
 
   modalWelcome: document.getElementById('modal-welcome'),
   welcomeNicknameDisplay: document.getElementById('welcome-nickname-display'),
@@ -1315,6 +1329,97 @@ function tryCloseBrowserWindow() {
 }
 
 // ============================================================================
+// 관리자용 방문자 현황 통계 화면 ([창 닫고 종료하기] 5초 이상 길게 누르기)
+// ============================================================================
+
+function openStatsScreen() {
+  sound.playClick();
+  showScreen('stats');
+  void loadAndRenderStats();
+}
+
+function renderStatsRows(container, rows, emptyText, mapper) {
+  if (!container) return;
+  container.innerHTML = '';
+  if (!rows || rows.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'stats-row';
+    const span = document.createElement('span');
+    span.className = 'stats-row-main';
+    span.textContent = emptyText;
+    li.appendChild(span);
+    container.appendChild(li);
+    return;
+  }
+  for (const row of rows) {
+    const { main, sub } = mapper(row);
+    const li = document.createElement('li');
+    li.className = 'stats-row';
+    const mainEl = document.createElement('span');
+    mainEl.className = 'stats-row-main';
+    mainEl.textContent = main;
+    const subEl = document.createElement('span');
+    subEl.className = 'stats-row-sub';
+    subEl.textContent = sub;
+    li.appendChild(mainEl);
+    li.appendChild(subEl);
+    container.appendChild(li);
+  }
+}
+
+async function loadAndRenderStats() {
+  if (!els.statsStatusMsg || !els.statsSummaryGrid) return;
+  els.statsStatusMsg.hidden = false;
+  els.statsStatusMsg.textContent = '방문자 통계를 불러오는 중입니다...';
+  els.statsSummaryGrid.hidden = true;
+
+  const res = await fetchVisitorStats();
+  if (!res || !res.configured) {
+    els.statsStatusMsg.textContent = '클라우드(Supabase) 연결이 설정되지 않았습니다.';
+    renderStatsRows(els.statsActiveList, [], '표시할 데이터가 없습니다.', () => ({ main: '', sub: '' }));
+    renderStatsRows(els.statsRecentList, [], '표시할 데이터가 없습니다.', () => ({ main: '', sub: '' }));
+    return;
+  }
+
+  if (res.error) {
+    els.statsStatusMsg.textContent = `통계 조회 실패: ${res.error}`;
+    return;
+  }
+
+  els.statsStatusMsg.hidden = true;
+  els.statsSummaryGrid.hidden = false;
+  if (els.statsDateBadge) {
+    els.statsDateBadge.textContent = res.todayKst || '오늘';
+  }
+
+  const s = res.summary || {};
+  els.statTodayUnique.textContent = `${s.todayUniqueVisitors || 0}명`;
+  els.statTodayNew.textContent = `${s.todayNewVisitors || 0}명`;
+  els.statTodayGames.textContent = `${s.todayGamesCompleted || 0}판`;
+  els.statTotalPlayers.textContent = `${s.totalPlayers || 0}명`;
+
+  renderStatsRows(
+    els.statsActiveList,
+    res.todayPlayers,
+    '오늘 활동한 사용자가 아직 없습니다.',
+    (p) => ({
+      main: `${p.nickname} · ${p.unlockedCount}자`,
+      sub: `오늘 ${p.todayRounds}판 · 최고 ${p.bestScore}점 · 접속 ${p.visitCount}회`,
+    })
+  );
+
+  renderStatsRows(
+    els.statsRecentList,
+    res.recentVisits,
+    '접속 로그가 없습니다.',
+    (v) => ({
+      main: `${v.nickname}${v.isFirst ? ' (신규)' : ''} · ${v.unlockedCount}자`,
+      sub: `${v.dateKst.slice(5)} ${v.timeKst} · ${v.viewport}`,
+    })
+  );
+}
+
+// ============================================================================
 // 이벤트 연결 & 카톡 인앱 브라우저 방어 초기화
 // ============================================================================
 
@@ -1447,9 +1552,73 @@ function bindEvents() {
     }
   });
 
-  // 종료 인사 화면 창 닫기 & 처음 복귀
+  // 종료 인사 화면 창 닫기 (일반 클릭) & 5초 이상 길게 누르면 방문자 통계 화면
   if (els.btnCloseWindow) {
-    els.btnCloseWindow.addEventListener('click', tryCloseBrowserWindow);
+    const HOLD_MS = 5000;
+    let holdTimerId = null;
+    let holdProgressId = null;
+    let holdStartAt = 0;
+    let longPressTriggered = false;
+
+    const clearHoldState = () => {
+      if (holdTimerId) {
+        window.clearTimeout(holdTimerId);
+        holdTimerId = null;
+      }
+      if (holdProgressId) {
+        window.clearInterval(holdProgressId);
+        holdProgressId = null;
+      }
+      els.btnCloseWindow.style.setProperty('--hold-pct', '0%');
+    };
+
+    const startHold = (e) => {
+      if (e.type === 'mousedown' && e.button !== 0) return;
+      clearHoldState();
+      longPressTriggered = false;
+      holdStartAt = performance.now();
+
+      holdProgressId = window.setInterval(() => {
+        const elapsed = performance.now() - holdStartAt;
+        if (elapsed >= 1200) {
+          const pct = Math.min(100, Math.round(((elapsed - 1200) / (HOLD_MS - 1200)) * 100));
+          els.btnCloseWindow.style.setProperty('--hold-pct', `${pct}%`);
+        }
+      }, 80);
+
+      holdTimerId = window.setTimeout(() => {
+        clearHoldState();
+        longPressTriggered = true;
+        openStatsScreen();
+      }, HOLD_MS);
+    };
+
+    els.btnCloseWindow.addEventListener('pointerdown', startHold);
+    els.btnCloseWindow.addEventListener('pointerup', clearHoldState);
+    els.btnCloseWindow.addEventListener('pointerleave', clearHoldState);
+    els.btnCloseWindow.addEventListener('pointercancel', clearHoldState);
+    els.btnCloseWindow.addEventListener('contextmenu', (e) => e.preventDefault());
+    els.btnCloseWindow.addEventListener('click', (e) => {
+      if (longPressTriggered) {
+        e.preventDefault();
+        longPressTriggered = false;
+        return;
+      }
+      tryCloseBrowserWindow();
+    });
+  }
+
+  if (els.btnRefreshStats) {
+    els.btnRefreshStats.addEventListener('click', () => {
+      sound.playClick();
+      void loadAndRenderStats();
+    });
+  }
+  if (els.btnCloseStats) {
+    els.btnCloseStats.addEventListener('click', () => {
+      sound.playClick();
+      showScreen('goodbye');
+    });
   }
   els.btnReopenApp.addEventListener('click', () => {
     sound.playClick();
