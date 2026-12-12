@@ -73,7 +73,7 @@ export async function syncProgressToCloud(codexState, stageLevel = 1) {
           total_play_sec: Math.max(0, codexState.totalPlaySec || 0),
           total_correct: Math.max(0, codexState.totalCorrect || 0),
           total_mistakes: Math.max(0, codexState.totalMistakes || 0),
-          stage_level: Math.max(1, Math.min(6, stageLevel || 1)),
+          stage_level: Math.max(1, Math.min(50, stageLevel || 1)),
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'player_id' }
@@ -107,7 +107,7 @@ export async function saveGameRecordToCloud({
       .insert({
         player_id: playerId,
         nickname: (nickname || '선비').slice(0, 12),
-        stage_level: Math.max(1, Math.min(6, stageLevel || 1)),
+        stage_level: Math.max(1, Math.min(50, stageLevel || 1)),
         mode,
         score,
         elapsed_sec: elapsedSec,
@@ -147,7 +147,7 @@ export async function logVisitToCloud({
         player_id: playerId,
         nickname: (nickname || '선비').slice(0, 12),
         visit_day: Math.max(1, visitDay || 1),
-        stage_level: Math.max(1, Math.min(6, stageLevel || 1)),
+        stage_level: Math.max(1, Math.min(50, stageLevel || 1)),
         unlocked_count: Math.max(0, Math.min(100, unlockedCount || 0)),
         is_first_visit: Boolean(isFirstVisit),
         referrer,

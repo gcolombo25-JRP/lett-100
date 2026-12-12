@@ -1,337 +1,202 @@
 // ============================================================================
-// 톡톡 100자문 — 25구절 100자 문제 데이터 + 115자 이상 오답 풀 + 호칭/두뇌 나이 계산
+// 톡톡 100자문 — 500구절 2,000자 동적 팩 카탈로그 + 경량 파서 + 오답 풀 + 호칭/단계
 // ============================================================================
 
-export const PHRASES = [
-  // --- 전반부 (1~10번: 천자문 대표 명구) ---
+export const PACK_CATALOG = [
   {
-    id: 1,
-    category: '천자문 명구',
-    word: '천지현황',
-    hanja: '天地玄黃',
-    meaning: '하늘은 검고 땅은 누렇다',
-    chars: [
-      { hanja: '天', eum: '천' },
-      { hanja: '地', eum: '지' },
-      { hanja: '玄', eum: '현' },
-      { hanja: '黃', eum: '황' },
-    ],
+    id: 'cheoja-1',
+    group: '천자문',
+    title: '천자문 1권',
+    shortTitle: '천자문 1',
+    desc: '천지현황 ~ 시찬고양 (1~50구)',
+    startId: 1,
+    count: 50,
+    loader: () => import('./packs/cheoja-1.js'),
   },
   {
-    id: 2,
-    category: '천자문 명구',
-    word: '우주홍황',
-    hanja: '宇宙洪荒',
-    meaning: '집 우 집 주, 세상은 넓고 거칠다',
-    chars: [
-      { hanja: '宇', eum: '우' },
-      { hanja: '宙', eum: '주' },
-      { hanja: '洪', eum: '홍' },
-      { hanja: '荒', eum: '황' },
-    ],
+    id: 'cheoja-2',
+    group: '천자문',
+    title: '천자문 2권',
+    shortTitle: '천자문 2',
+    desc: '경행유현 ~ 축물의이 (51~100구)',
+    startId: 51,
+    count: 50,
+    loader: () => import('./packs/cheoja-2.js'),
   },
   {
-    id: 3,
-    category: '천자문 명구',
-    word: '일월영측',
-    hanja: '日月盈昃',
-    meaning: '해는 차고 달은 기운다',
-    chars: [
-      { hanja: '日', eum: '일' },
-      { hanja: '月', eum: '월' },
-      { hanja: '盈', eum: '영' },
-      { hanja: '昃', eum: '측' },
-    ],
+    id: 'cheoja-3',
+    group: '천자문',
+    title: '천자문 3권',
+    shortTitle: '천자문 3',
+    desc: '견지아조 ~ 용군최정 (101~150구)',
+    startId: 101,
+    count: 50,
+    loader: () => import('./packs/cheoja-3.js'),
   },
   {
-    id: 4,
-    category: '천자문 명구',
-    word: '진숙열장',
-    hanja: '辰宿列張',
-    meaning: '별과 별자리가 벌여 베풀어져 있다',
-    chars: [
-      { hanja: '辰', eum: '진' },
-      { hanja: '宿', eum: '숙' },
-      { hanja: '列', eum: '열' },
-      { hanja: '張', eum: '장' },
-    ],
+    id: 'cheoja-4',
+    group: '천자문',
+    title: '천자문 4권',
+    shortTitle: '천자문 4',
+    desc: '선위사막 ~ 속이원장 (151~200구)',
+    startId: 151,
+    count: 50,
+    loader: () => import('./packs/cheoja-4.js'),
   },
   {
-    id: 5,
-    category: '천자문 명구',
-    word: '한래서왕',
-    hanja: '寒來暑往',
-    meaning: '추위가 오면 더위가 간다',
-    chars: [
-      { hanja: '寒', eum: '한' },
-      { hanja: '來', eum: '래' },
-      { hanja: '暑', eum: '서' },
-      { hanja: '往', eum: '왕' },
-    ],
+    id: 'cheoja-5',
+    group: '천자문',
+    title: '천자문 5권',
+    shortTitle: '천자문 5',
+    desc: '구선찬반 ~ 언재호야 (201~250구)',
+    startId: 201,
+    count: 50,
+    loader: () => import('./packs/cheoja-5.js'),
   },
   {
-    id: 6,
-    category: '천자문 명구',
-    word: '추수동장',
-    hanja: '秋收冬藏',
-    meaning: '가을에 거두고 겨울에 저장한다',
-    chars: [
-      { hanja: '秋', eum: '추' },
-      { hanja: '收', eum: '수' },
-      { hanja: '冬', eum: '동' },
-      { hanja: '藏', eum: '장' },
-    ],
+    id: 'idioms-1',
+    group: '사자성어',
+    title: '사자성어 1권',
+    shortTitle: '성어 1',
+    desc: '생활 필수 사자성어 (45선)',
+    startId: 251,
+    count: 45,
+    loader: () => import('./packs/idioms-1.js'),
   },
   {
-    id: 7,
-    category: '천자문 명구',
-    word: '윤여성세',
-    hanja: '閏餘成歲',
-    meaning: '남은 날로 윤달을 두어 해를 이룬다',
-    chars: [
-      { hanja: '閏', eum: '윤' },
-      { hanja: '餘', eum: '여' },
-      { hanja: '成', eum: '성' },
-      { hanja: '歲', eum: '세' },
-    ],
+    id: 'idioms-2',
+    group: '사자성어',
+    title: '사자성어 2권',
+    shortTitle: '성어 2',
+    desc: '삶의 지혜·처세 사자성어 (40선)',
+    startId: 296,
+    count: 40,
+    loader: () => import('./packs/idioms-2.js'),
   },
   {
-    id: 8,
-    category: '천자문 명구',
-    word: '율려조양',
-    hanja: '律呂調陽',
-    meaning: '음악의 가락으로 음양을 고른다',
-    chars: [
-      { hanja: '律', eum: '율' },
-      { hanja: '呂', eum: '려' },
-      { hanja: '調', eum: '조' },
-      { hanja: '陽', eum: '양' },
-    ],
+    id: 'idioms-3',
+    group: '사자성어',
+    title: '사자성어 3권',
+    shortTitle: '성어 3',
+    desc: '고사·학문 사자성어 (40선)',
+    startId: 336,
+    count: 40,
+    loader: () => import('./packs/idioms-3.js'),
   },
   {
-    id: 9,
-    category: '천자문 명구',
-    word: '운등치우',
-    hanja: '雲騰致雨',
-    meaning: '구름이 올라가 비를 내린다',
-    chars: [
-      { hanja: '雲', eum: '운' },
-      { hanja: '騰', eum: '등' },
-      { hanja: '致', eum: '치' },
-      { hanja: '雨', eum: '우' },
-    ],
+    id: 'life-1',
+    group: '생활한자',
+    title: '생활한자 1권',
+    shortTitle: '생활 1',
+    desc: '자연·계절·시간·방위 (45선)',
+    startId: 376,
+    count: 45,
+    loader: () => import('./packs/life-1.js'),
   },
   {
-    id: 10,
-    category: '천자문 명구',
-    word: '노결위상',
-    hanja: '露結爲霜',
-    meaning: '이슬이 맺혀 서리가 된다',
-    chars: [
-      { hanja: '露', eum: '노' },
-      { hanja: '結', eum: '결' },
-      { hanja: '爲', eum: '위' },
-      { hanja: '霜', eum: '상' },
-    ],
-  },
-
-  // --- 후반부 (11~25번: 친숙한 생활 사자성어 15선) ---
-  {
-    id: 11,
-    category: '생활 사자성어',
-    word: '일석이조',
-    hanja: '一石二鳥',
-    meaning: '돌 하나를 던져 새 두 마리를 잡는다',
-    chars: [
-      { hanja: '一', eum: '일' },
-      { hanja: '石', eum: '석' },
-      { hanja: '二', eum: '이' },
-      { hanja: '鳥', eum: '조' },
-    ],
+    id: 'life-2',
+    group: '생활한자',
+    title: '생활한자 2권',
+    shortTitle: '생활 2',
+    desc: '가족·건강·마음·일상 (40선)',
+    startId: 421,
+    count: 40,
+    loader: () => import('./packs/life-2.js'),
   },
   {
-    id: 12,
-    category: '생활 사자성어',
-    word: '고진감래',
-    hanja: '苦盡甘來',
-    meaning: '고생 끝에 낙이 온다',
-    chars: [
-      { hanja: '苦', eum: '고' },
-      { hanja: '盡', eum: '진' },
-      { hanja: '甘', eum: '감' },
-      { hanja: '來', eum: '래' },
-    ],
-  },
-  {
-    id: 13,
-    category: '생활 사자성어',
-    word: '다다익선',
-    hanja: '多多益善',
-    meaning: '많으면 많을수록 더욱 좋다',
-    chars: [
-      { hanja: '多', eum: '다' },
-      { hanja: '多', eum: '다' },
-      { hanja: '益', eum: '익' },
-      { hanja: '善', eum: '선' },
-    ],
-  },
-  {
-    id: 14,
-    category: '생활 사자성어',
-    word: '유비무환',
-    hanja: '有備無患',
-    meaning: '미리 준비가 되어 있으면 근심이 없다',
-    chars: [
-      { hanja: '有', eum: '유' },
-      { hanja: '備', eum: '비' },
-      { hanja: '無', eum: '무' },
-      { hanja: '患', eum: '환' },
-    ],
-  },
-  {
-    id: 15,
-    category: '생활 사자성어',
-    word: '새옹지마',
-    hanja: '塞翁之馬',
-    meaning: '인생의 길흉화복은 예측하기 어렵다',
-    chars: [
-      { hanja: '塞', eum: '새' },
-      { hanja: '翁', eum: '옹' },
-      { hanja: '之', eum: '지' },
-      { hanja: '馬', eum: '마' },
-    ],
-  },
-  {
-    id: 16,
-    category: '생활 사자성어',
-    word: '대기만성',
-    hanja: '大器晩成',
-    meaning: '큰 그릇은 늦게 이루어진다',
-    chars: [
-      { hanja: '大', eum: '대' },
-      { hanja: '器', eum: '기' },
-      { hanja: '晩', eum: '만' },
-      { hanja: '成', eum: '성' },
-    ],
-  },
-  {
-    id: 17,
-    category: '생활 사자성어',
-    word: '금상첨화',
-    hanja: '錦上添花',
-    meaning: '비단 위에 꽃을 더하듯 좋은 일에 좋은 일이 겹친다',
-    chars: [
-      { hanja: '錦', eum: '금' },
-      { hanja: '上', eum: '상' },
-      { hanja: '添', eum: '첨' },
-      { hanja: '花', eum: '화' },
-    ],
-  },
-  {
-    id: 18,
-    category: '생활 사자성어',
-    word: '과유불급',
-    hanja: '過猶不及',
-    meaning: '지나친 것은 모자람과 같다',
-    chars: [
-      { hanja: '過', eum: '과' },
-      { hanja: '猶', eum: '유' },
-      { hanja: '不', eum: '불' },
-      { hanja: '及', eum: '급' },
-    ],
-  },
-  {
-    id: 19,
-    category: '생활 사자성어',
-    word: '전화위복',
-    hanja: '轉禍爲福',
-    meaning: '화가 바뀌어 오히려 복이 된다',
-    chars: [
-      { hanja: '轉', eum: '전' },
-      { hanja: '禍', eum: '화' },
-      { hanja: '爲', eum: '위' },
-      { hanja: '福', eum: '복' },
-    ],
-  },
-  {
-    id: 20,
-    category: '생활 사자성어',
-    word: '백년해로',
-    hanja: '百年偕老',
-    meaning: '부부가 백 년을 함께하며 화목하게 늙어간다',
-    chars: [
-      { hanja: '百', eum: '백' },
-      { hanja: '年', eum: '년' },
-      { hanja: '偕', eum: '해' },
-      { hanja: '老', eum: '로' },
-    ],
-  },
-  {
-    id: 21,
-    category: '생활 사자성어',
-    word: '화기애애',
-    hanja: '和氣靄靄',
-    meaning: '화목하고 부드러운 기운이 가득하다',
-    chars: [
-      { hanja: '和', eum: '화' },
-      { hanja: '氣', eum: '기' },
-      { hanja: '靄', eum: '애' },
-      { hanja: '靄', eum: '애' },
-    ],
-  },
-  {
-    id: 22,
-    category: '생활 사자성어',
-    word: '만사형통',
-    hanja: '萬事亨通',
-    meaning: '모든 일이 뜻대로 잘 풀려 나간다',
-    chars: [
-      { hanja: '萬', eum: '만' },
-      { hanja: '事', eum: '사' },
-      { hanja: '亨', eum: '형' },
-      { hanja: '通', eum: '통' },
-    ],
-  },
-  {
-    id: 23,
-    category: '생활 사자성어',
-    word: '동문서답',
-    hanja: '東問西答',
-    meaning: '동쪽을 묻는데 서쪽으로 엉뚱하게 대답한다',
-    chars: [
-      { hanja: '東', eum: '동' },
-      { hanja: '問', eum: '문' },
-      { hanja: '西', eum: '서' },
-      { hanja: '答', eum: '답' },
-    ],
-  },
-  {
-    id: 24,
-    category: '생활 사자성어',
-    word: '백발백중',
-    hanja: '百發百中',
-    meaning: '백 번 쏘아 백 번 모두 맞힌다',
-    chars: [
-      { hanja: '百', eum: '백' },
-      { hanja: '發', eum: '발' },
-      { hanja: '百', eum: '백' },
-      { hanja: '中', eum: '중' },
-    ],
-  },
-  {
-    id: 25,
-    category: '생활 사자성어',
-    word: '자수성가',
-    hanja: '自手成家',
-    meaning: '자기 힘으로 집안을 일으켜 세운다',
-    chars: [
-      { hanja: '自', eum: '자' },
-      { hanja: '手', eum: '수' },
-      { hanja: '成', eum: '성' },
-      { hanja: '家', eum: '가' },
-    ],
+    id: 'life-3',
+    group: '생활한자',
+    title: '생활한자 3권',
+    shortTitle: '생활 3',
+    desc: '사회·경제·배움·교양 (40선)',
+    startId: 461,
+    count: 40,
+    loader: () => import('./packs/life-3.js'),
   },
 ];
+
+export const TOTAL_PHRASES_COUNT = PACK_CATALOG.reduce((sum, p) => sum + p.count, 0); // 500
+export const TOTAL_CHARS_COUNT = TOTAL_PHRASES_COUNT * 4; // 2000
+
+const packCache = new Map();
+
+export function getPackMeta(packId) {
+  return PACK_CATALOG.find((p) => p.id === packId) || PACK_CATALOG[0];
+}
+
+export function parsePhrasePack(packMeta, rows) {
+  return rows.map((row, idx) => {
+    const [hanja, word, meaning] = row.split('|');
+    const hanjaChars = Array.from(hanja);
+    const eumChars = Array.from(word);
+    return {
+      id: packMeta.startId + idx,
+      packId: packMeta.id,
+      category: packMeta.title,
+      word,
+      hanja,
+      meaning,
+      chars: hanjaChars.map((h, i) => ({
+        hanja: h,
+        eum: eumChars[i] || '',
+      })),
+    };
+  });
+}
+
+export async function loadPack(packId) {
+  const meta = getPackMeta(packId);
+  if (packCache.has(meta.id)) {
+    return packCache.get(meta.id);
+  }
+  const mod = await meta.loader();
+  const parsed = parsePhrasePack(meta, mod.default || []);
+  packCache.set(meta.id, parsed);
+  return parsed;
+}
+
+export function getCachedPack(packId) {
+  const meta = getPackMeta(packId);
+  return packCache.get(meta.id) || [];
+}
+
+/**
+ * 구버전(v1.2.0: 1~25구절 100자) 진행 데이터를 신규 500구절(1~500) 체계로 무손실 변환한다.
+ * - ID 1~10(천자문 명구) -> ID 1~10 (슬롯 0~39 유지)
+ * - ID 11~25(생활 사자성어 15선) -> ID 251~265 (슬롯 40~99 -> 1000~1059)
+ */
+export function migrateLegacyProgress(unlockedSlots = [], completedPhrases = [], schemaVersion = 1) {
+  if (schemaVersion >= 2) {
+    return { unlockedSlots, completedPhrases, migrated: false };
+  }
+  const nextSlots = new Set();
+  for (const s of unlockedSlots) {
+    if (typeof s === 'string' && s.includes(':')) {
+      const [pidStr, slotStr] = s.split(':');
+      const pid = Number(pidStr);
+      const slot = Number(slotStr);
+      if (Number.isInteger(pid) && Number.isInteger(slot)) {
+        const mappedPid = pid >= 11 && pid <= 25 ? 251 + (pid - 11) : pid;
+        nextSlots.add(`${mappedPid}:${slot}`);
+      }
+    }
+  }
+  const nextCompleted = new Set();
+  for (const id of completedPhrases) {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n < 1) continue;
+    if (n >= 11 && n <= 25) {
+      nextCompleted.add(251 + (n - 11));
+    } else {
+      nextCompleted.add(n);
+    }
+  }
+  return {
+    unlockedSlots: Array.from(nextSlots),
+    completedPhrases: Array.from(nextCompleted).sort((a, b) => a - b),
+    migrated: true,
+  };
+}
 
 // 오답 한자 풀 (중복 없는 116자)
 export const DISTRACTOR_POOL = [
@@ -471,7 +336,17 @@ export function getDistractorsForPhrase(phrase, count) {
   const forbiddenHanja = new Set(phrase.chars.map((c) => c.hanja));
   const forbiddenEum = new Set(phrase.chars.map((c) => c.eum));
 
-  const candidates = shuffleArray(DISTRACTOR_POOL);
+  // 기본 오답 풀 + 현재 로드된 팩들의 한자도 함께 섞어 풍부한 오답 생성
+  const pool = [...DISTRACTOR_POOL];
+  for (const packPhrases of packCache.values()) {
+    for (const p of packPhrases) {
+      for (const ch of p.chars) {
+        pool.push(ch);
+      }
+    }
+  }
+
+  const candidates = shuffleArray(pool);
   const picked = [];
   const pickedEum = new Set();
 
@@ -590,24 +465,25 @@ export function generateRandomNickname() {
 }
 
 /**
- * 정복한 글자 수(0~100자)에 따라 현재 단계(1단계~5단계, 100자 완성)를 반환한다.
+ * 정복한 글자 수(0~2,000자)에 따라 현재 단계(1~50단계)를 반환한다.
  */
 export function getStageInfo(unlockedCount) {
-  const count = Math.max(0, Math.min(100, Number(unlockedCount) || 0));
-  if (count >= 100) {
-    return { level: 6, label: '100자 완성', title: '명예 학사', isMastered: true };
+  const count = Math.max(0, Math.min(TOTAL_CHARS_COUNT, Number(unlockedCount) || 0));
+  if (count >= TOTAL_CHARS_COUNT) {
+    return { level: 50, label: '2,000자 대완성', title: '대제학', isMastered: true };
   }
-  if (count >= 80) {
-    return { level: 5, label: '5단계', title: '생활 사자성어 ③', isMastered: false };
+  const level = Math.min(49, Math.floor(count / 40) + 1);
+  if (count >= 1500) {
+    return { level, label: `${level}단계`, title: '생활한자 숙달', isMastered: false };
   }
-  if (count >= 60) {
-    return { level: 4, label: '4단계', title: '생활 사자성어 ②', isMastered: false };
+  if (count >= 1000) {
+    return { level, label: `${level}단계`, title: '사자성어 탐구', isMastered: false };
+  }
+  if (count >= 200) {
+    return { level, label: `${level}단계`, title: '천자문 정진', isMastered: false };
   }
   if (count >= 40) {
-    return { level: 3, label: '3단계', title: '생활 사자성어 ①', isMastered: false };
-  }
-  if (count >= 20) {
-    return { level: 2, label: '2단계', title: '천자문 명구', isMastered: false };
+    return { level, label: `${level}단계`, title: '천자문 명구', isMastered: false };
   }
   return { level: 1, label: '1단계', title: '천자문 첫걸음', isMastered: false };
 }

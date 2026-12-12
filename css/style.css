@@ -7,19 +7,19 @@
   --bg-hanji-card: #FCF9F2;
   --bg-hanji-deep: #EAE1CE;
   --border-hanji: #D5C8AE;
-  --ink: #1E2220;
-  --ink-muted: #4B534F;
+  --ink: #141716;
+  --ink-muted: #2F3633;
   --seal-red: #C83E37;
   --seal-red-dark: #A62F29;
   --seal-red-soft: #FAEAE8;
   --celadon: #2E6B62;
-  --celadon-dark: #21514A;
+  --celadon-dark: #1B4640;
   --celadon-soft: #E3EFEA;
   --gold: #C7932B;
   --gold-soft: #FFF5DA;
   --shadow-soft: 0 6px 20px rgba(30, 34, 32, 0.08);
   --font-serif: 'Noto Serif KR', 'Batang', 'AppleMyungjo', Georgia, serif;
-  --font-sans: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --font-sans: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 
 *,
@@ -58,7 +58,8 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 19px;
-  line-height: 1.45;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 button {
@@ -140,8 +141,8 @@ button:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  padding: clamp(12px, 2.2vh, 22px) 18px clamp(12px, 2.2vh, 22px);
-  gap: 10px;
+  padding: clamp(8px, 1.8dvh, 20px) 16px clamp(8px, 1.8dvh, 20px);
+  gap: clamp(6px, 1.1dvh, 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -149,43 +150,51 @@ button:focus-visible {
 
 .start-header {
   text-align: center;
-  padding-top: 2px;
+  padding-top: 0;
+  flex-shrink: 0;
 }
 
 .brand-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: clamp(2px, 0.6dvh, 6px);
   filter: drop-shadow(0 4px 10px rgba(200, 62, 55, 0.22));
+}
+
+.brand-seal svg {
+  width: clamp(44px, 7.2dvh, 64px);
+  height: clamp(44px, 7.2dvh, 64px);
 }
 
 .brand-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(32px, 8.2vw, 38px);
+  font-size: clamp(27px, min(7.8vw, 4.5dvh), 40px);
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .brand-subtitle {
-  margin: 4px 0 0;
-  font-size: 19px;
-  font-weight: 600;
+  margin: 3px 0 0;
+  font-size: clamp(16px, min(4.5vw, 2.5dvh), 20px);
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--ink-muted);
 }
 
 .today-badge {
   display: inline-block;
-  margin: 10px 0 0;
-  padding: 4px 14px;
+  margin: clamp(4px, 0.8dvh, 8px) 0 0;
+  padding: 2px 12px;
   border-radius: 999px;
   background-color: var(--celadon-soft);
   color: var(--celadon-dark);
-  border: 1px solid rgba(46, 107, 98, 0.25);
-  font-size: 18px;
-  font-weight: 700;
+  border: 1.5px solid rgba(46, 107, 98, 0.32);
+  font-size: clamp(14px, min(4vw, 2.2dvh), 18px);
+  font-weight: 800;
 }
 
 .today-badge[hidden] {
@@ -195,20 +204,21 @@ button:focus-visible {
 .mode-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(6px, 1.1dvh, 10px);
+  flex-shrink: 0;
 }
 
 .mode-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 88px;
-  padding: 14px 18px;
+  min-height: clamp(64px, 10.8dvh, 90px);
+  padding: clamp(8px, 1.4dvh, 14px) 16px;
   background-color: var(--bg-hanji-card);
   border: 2px solid var(--border-hanji);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: var(--shadow-soft);
   text-align: left;
   transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -231,7 +241,7 @@ button:focus-visible {
 .mode-card-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .mode-title-row {
@@ -243,7 +253,7 @@ button:focus-visible {
 
 .mode-label {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: clamp(21px, min(5.8vw, 3.4dvh), 26px);
   font-weight: 800;
   color: var(--ink);
 }
@@ -255,20 +265,20 @@ button:focus-visible {
   border-radius: 999px;
   background-color: var(--seal-red);
   color: #FFF9F2;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: clamp(14px, 2.2dvh, 16px);
+  font-weight: 800;
 }
 
 .mode-desc {
-  font-size: 19px;
-  font-weight: 600;
+  font-size: clamp(17px, min(4.6vw, 2.7dvh), 20px);
+  font-weight: 700;
   color: var(--ink-muted);
 }
 
 .mode-preview-bubble {
   flex-shrink: 0;
-  width: 68px;
-  height: 68px;
+  width: clamp(52px, 8.6dvh, 68px);
+  height: clamp(52px, 8.6dvh, 68px);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -281,34 +291,66 @@ button:focus-visible {
 
 .preview-hanja {
   font-family: var(--font-serif);
-  font-size: 27px;
+  font-size: clamp(22px, 3.8dvh, 28px);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.02;
   color: var(--ink);
 }
 
 .mode-preview-bubble--hard .preview-hanja {
-  font-size: 32px;
+  font-size: clamp(26px, 4.4dvh, 33px);
 }
 
 .preview-eum {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: clamp(15px, 2.4dvh, 18px);
+  font-weight: 900;
+  line-height: 1.02;
   color: var(--celadon-dark);
 }
 
 .start-footer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(6px, 1.1dvh, 12px);
+  flex-shrink: 0;
 }
 
 .progress-card {
-  padding: 14px 16px;
+  padding: clamp(7px, 1.2dvh, 12px) 14px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
   border-radius: 16px;
+}
+
+.pack-selector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: clamp(4px, 0.7dvh, 7px);
+  padding-bottom: clamp(4px, 0.7dvh, 7px);
+  border-bottom: 1px dashed var(--border-hanji);
+}
+
+.pack-select-label {
+  font-size: clamp(15px, min(4.2vw, 2.3dvh), 18px);
+  font-weight: 800;
+  color: var(--celadon-dark);
+  white-space: nowrap;
+}
+
+.pack-select {
+  flex: 1;
+  max-width: 72%;
+  min-height: clamp(32px, 4.6dvh, 38px);
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--celadon);
+  background-color: #FFFDF8;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(15px, min(4.2vw, 2.3dvh), 17px);
+  font-weight: 800;
 }
 
 .progress-text-row {
@@ -316,20 +358,21 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(16px, min(4.5vw, 2.6dvh), 19px);
+  font-weight: 800;
   color: var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: clamp(5px, 0.8dvh, 8px);
 }
 
 .progress-count-text strong {
   color: var(--seal-red);
-  font-size: 20px;
+  font-size: clamp(18px, min(5vw, 2.8dvh), 21px);
+  font-weight: 900;
 }
 
 .progress-track {
   width: 100%;
-  height: 12px;
+  height: clamp(9px, 1.4dvh, 12px);
   border-radius: 999px;
   background-color: var(--bg-hanji-deep);
   overflow: hidden;
@@ -345,7 +388,7 @@ button:focus-visible {
 .start-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: clamp(6px, 1dvh, 10px);
 }
 
 .btn-primary,
@@ -353,12 +396,12 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 54px;
-  padding: 12px 16px;
+  gap: 7px;
+  min-height: clamp(44px, 6.8dvh, 56px);
+  padding: clamp(8px, 1.2dvh, 12px) 14px;
   border-radius: 16px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(17px, min(4.6vw, 2.7dvh), 20px);
+  font-weight: 800;
   transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
@@ -415,7 +458,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: clamp(5px, 1dvh, 8px) 10px;
   background-color: #EFE7D6;
   border-bottom: 1.5px solid var(--border-hanji);
   flex-shrink: 0;
@@ -426,19 +469,19 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 42px;
-  padding: 6px 12px;
+  min-height: clamp(38px, 5.8dvh, 44px);
+  padding: 5px 12px;
   border-radius: 12px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
-  font-size: 18px;
+  font-size: clamp(17px, 4.4vw, 19px);
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .topbar-btn--icon {
-  width: 42px;
+  width: clamp(38px, 5.8dvh, 44px);
   padding: 0;
 }
 
@@ -520,7 +563,7 @@ button:focus-visible {
 /* 상단 고정 문제판 — 여백을 열어 답답함을 없애고 큰 글씨로 고정 */
 .question-board {
   flex-shrink: 0;
-  padding: 12px 14px 14px;
+  padding: clamp(8px, 1.4dvh, 12px) 14px clamp(9px, 1.6dvh, 14px);
   background-color: var(--bg-hanji-card);
   border-bottom: 2px solid var(--border-hanji);
   text-align: center;
@@ -577,12 +620,12 @@ button:focus-visible {
 }
 
 .meaning-text {
-  margin: 2px 0 12px;
+  margin: 2px 0 clamp(8px, 1.4dvh, 12px);
   font-family: var(--font-serif);
-  font-size: clamp(25px, 6.4vw, 31px);
+  font-size: clamp(23px, min(6.4vw, 3.8dvh), 33px);
   font-weight: 800;
-  line-height: 1.3;
-  color: #141716;
+  line-height: 1.28;
+  color: #111413;
   word-break: keep-all;
 }
 
@@ -590,12 +633,12 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: clamp(8px, 2.5vw, 12px);
 }
 
 .stamp-slot {
-  width: clamp(64px, 17vw, 76px);
-  height: clamp(64px, 17vw, 76px);
+  width: clamp(56px, min(16.5vw, 9.6dvh), 78px);
+  height: clamp(56px, min(16.5vw, 9.6dvh), 78px);
   border-radius: 14px;
   border: 2px dashed #BFB298;
   background-color: #F4EDE0;
@@ -644,17 +687,17 @@ button:focus-visible {
 
 .stamp-hanja {
   font-family: var(--font-serif);
-  font-size: clamp(28px, 7.4vw, 35px);
+  font-size: clamp(26px, min(7.4vw, 4.4dvh), 36px);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.02;
 }
 
 .stamp-eum {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.05;
+  font-size: clamp(16px, min(4.4vw, 2.5dvh), 19px);
+  font-weight: 900;
+  line-height: 1.04;
   margin-top: 2px;
-  opacity: 0.95;
+  opacity: 0.98;
 }
 
 @keyframes sealStamp {
@@ -794,21 +837,21 @@ button:focus-visible {
 
 .bubble-hanja {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 8.6vw, 38px);
+  font-size: clamp(32px, 8.8vw, 40px);
   font-weight: 800;
   line-height: 1.02;
-  color: #141716;
+  color: #111413;
   pointer-events: none;
 }
 
 .bubble--hard .bubble-hanja {
-  font-size: clamp(40px, 10.5vw, 48px);
+  font-size: clamp(40px, 10.8vw, 50px);
 }
 
 .bubble-eum {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: clamp(19px, 5vw, 22px);
+  font-weight: 900;
+  line-height: 1.04;
   margin-top: 2px;
   color: var(--celadon-dark);
   pointer-events: none;
@@ -948,27 +991,29 @@ button:focus-visible {
    ========================================================================== */
 
 .result-card {
-  padding: 20px 18px 28px;
+  min-height: 100%;
+  padding: clamp(10px, 1.8dvh, 20px) 16px clamp(10px, 1.8dvh, 24px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  justify-content: space-between;
+  gap: clamp(6px, 1.1dvh, 14px);
 }
 
 .result-seal-header {
   text-align: center;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .result-title-seal {
   display: inline-block;
-  padding: 10px 26px;
+  padding: clamp(6px, 1.1dvh, 10px) 24px;
   border-radius: 14px;
   background-color: var(--seal-red);
   color: #FFF9F2;
   border: 2px solid #FFF9F2;
   box-shadow: 0 0 0 3px var(--seal-red), 0 8px 18px rgba(200, 62, 55, 0.24);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 6.8vw, 32px);
+  font-size: clamp(23px, min(6.6vw, 3.8dvh), 32px);
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -993,8 +1038,8 @@ button:focus-visible {
 }
 
 .result-subtitle {
-  margin: 12px 0 0;
-  font-size: 18px;
+  margin: clamp(6px, 1dvh, 12px) 0 0;
+  font-size: clamp(16px, min(4.4vw, 2.4dvh), 19px);
   font-weight: 700;
   color: var(--ink-muted);
   word-break: keep-all;
@@ -1004,21 +1049,21 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
+  padding: clamp(8px, 1.4dvh, 14px) 16px;
   border-radius: 16px;
   background-color: var(--celadon-soft);
   border: 1.5px solid rgba(46, 107, 98, 0.35);
 }
 
 .brain-age-label {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(16px, min(4.4vw, 2.5dvh), 19px);
+  font-weight: 800;
   color: var(--celadon-dark);
 }
 
 .brain-age-value {
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: clamp(22px, min(6vw, 3.4dvh), 26px);
   font-weight: 800;
   color: var(--celadon-dark);
 }
@@ -1026,12 +1071,12 @@ button:focus-visible {
 .result-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .stat-box {
-  padding: 12px 8px;
-  border-radius: 16px;
+  padding: clamp(7px, 1.2dvh, 12px) 6px;
+  border-radius: 14px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
   text-align: center;
@@ -1039,30 +1084,30 @@ button:focus-visible {
 
 .stat-label {
   display: block;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: clamp(15px, min(4vw, 2.2dvh), 18px);
+  font-weight: 700;
   color: var(--ink-muted);
 }
 
 .stat-value {
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: clamp(19px, min(5.2vw, 2.9dvh), 22px);
   font-weight: 800;
   color: var(--ink);
 }
 
 .result-section {
-  padding: 14px 16px;
-  border-radius: 18px;
+  padding: clamp(8px, 1.3dvh, 14px) 14px;
+  border-radius: 16px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
 }
 
 .result-section-title {
-  margin: 0 0 10px;
-  font-size: 18px;
+  margin: 0 0 clamp(4px, 0.8dvh, 10px);
+  font-size: clamp(16px, min(4.4vw, 2.4dvh), 19px);
   font-weight: 800;
   color: var(--ink);
 }
@@ -1073,7 +1118,7 @@ button:focus-visible {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: clamp(3px, 0.6dvh, 8px);
 }
 
 .result-phrase-item {
@@ -1081,7 +1126,7 @@ button:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 8px;
+  padding-bottom: clamp(3px, 0.6dvh, 8px);
   border-bottom: 1px dashed var(--border-hanji);
 }
 
@@ -1092,7 +1137,7 @@ button:focus-visible {
 
 .result-phrase-word {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: clamp(17px, min(4.8vw, 2.6dvh), 21px);
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
@@ -1100,22 +1145,22 @@ button:focus-visible {
 
 .result-phrase-hanja {
   font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: clamp(16px, min(4.4vw, 2.4dvh), 19px);
+  font-weight: 700;
   color: var(--celadon-dark);
 }
 
 .result-codex-box {
-  padding: 14px 16px;
+  padding: clamp(8px, 1.3dvh, 14px) 14px;
   border-radius: 16px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
 }
 
 .result-codex-summary {
-  margin: 0 0 10px;
-  font-size: 18px;
-  font-weight: 700;
+  margin: 0 0 clamp(5px, 0.8dvh, 10px);
+  font-size: clamp(16px, min(4.4vw, 2.4dvh), 19px);
+  font-weight: 800;
   color: var(--ink);
 }
 
@@ -1125,13 +1170,13 @@ button:focus-visible {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 58px;
-  padding: 14px 18px;
-  border-radius: 18px;
+  min-height: clamp(44px, 6.8dvh, 58px);
+  padding: clamp(8px, 1.3dvh, 14px) 16px;
+  border-radius: 16px;
   background-color: #FEE500;
   color: #191919;
   border: 2px solid #E2CA00;
-  font-size: 19px;
+  font-size: clamp(17px, min(4.6vw, 2.7dvh), 20px);
   font-weight: 800;
   box-shadow: 0 5px 14px rgba(173, 152, 0, 0.2);
 }
@@ -1143,7 +1188,7 @@ button:focus-visible {
 .result-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(6px, 1dvh, 10px);
 }
 
 .result-actions-row {
@@ -1183,6 +1228,42 @@ button:focus-visible {
   font-size: 18px;
   font-weight: 800;
   color: var(--seal-red);
+}
+
+.codex-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: #F4EDE0;
+  border-bottom: 1.5px solid var(--border-hanji);
+  overflow-x: auto;
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.codex-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.codex-tab {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-hanji-card);
+  border: 1.5px solid var(--border-hanji);
+  color: var(--ink-muted);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.codex-tab.is-active {
+  background-color: var(--celadon);
+  border-color: var(--celadon-dark);
+  color: #FFFDF8;
 }
 
 .codex-scroll {
@@ -1349,11 +1430,12 @@ button:focus-visible {
    ========================================================================== */
 
 .greeting-card {
-  padding: 12px 14px;
+  padding: clamp(8px, 1.4dvh, 13px) 14px;
   border-radius: 16px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
   box-shadow: var(--shadow-soft);
+  flex-shrink: 0;
 }
 
 .greeting-top-row {
@@ -1365,7 +1447,7 @@ button:focus-visible {
 
 .greeting-headline {
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: clamp(19px, min(5.2vw, 3dvh), 23px);
   font-weight: 800;
   color: var(--ink);
   word-break: keep-all;
@@ -1373,13 +1455,13 @@ button:focus-visible {
 
 .btn-inline-edit {
   flex-shrink: 0;
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: clamp(32px, 4.8dvh, 38px);
+  padding: 3px 12px;
   border-radius: 10px;
   border: 1.5px solid var(--celadon);
   background-color: var(--celadon-soft);
   color: var(--celadon-dark);
-  font-size: 16px;
+  font-size: clamp(15px, 2.3dvh, 17px);
   font-weight: 800;
 }
 
@@ -1388,17 +1470,17 @@ button:focus-visible {
 }
 
 .greeting-status {
-  margin: 6px 0 2px;
-  font-size: 19px;
-  font-weight: 700;
+  margin: clamp(3px, 0.6dvh, 6px) 0 2px;
+  font-size: clamp(17px, min(4.6vw, 2.6dvh), 20px);
+  font-weight: 800;
   color: var(--celadon-dark);
   word-break: keep-all;
 }
 
 .greeting-stats {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: clamp(16px, min(4.2vw, 2.4dvh), 18px);
+  font-weight: 700;
   color: var(--ink-muted);
 }
 
@@ -1492,19 +1574,20 @@ button:focus-visible {
 /* 종료 인사 화면 */
 .goodbye-inner {
   height: 100%;
-  padding: 32px 24px;
+  padding: clamp(16px, 3dvh, 32px) 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 14px;
+  gap: clamp(10px, 2dvh, 16px);
+  overflow: hidden;
 }
 
 .goodbye-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(24px, 6.2vw, 28px);
+  font-size: clamp(24px, min(6.6vw, 4dvh), 30px);
   font-weight: 800;
   color: var(--ink);
   word-break: keep-all;
@@ -1512,25 +1595,70 @@ button:focus-visible {
 
 .goodbye-summary {
   margin: 0;
-  padding: 10px 16px;
+  padding: clamp(8px, 1.5dvh, 12px) 16px;
   border-radius: 14px;
   background-color: var(--celadon-soft);
   color: var(--celadon-dark);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(17px, min(4.6vw, 2.7dvh), 20px);
+  font-weight: 800;
   word-break: keep-all;
 }
 
 .goodbye-note {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: clamp(17px, min(4.5vw, 2.7dvh), 19px);
+  font-weight: 700;
   color: var(--ink-muted);
   word-break: keep-all;
 }
 
+.goodbye-actions {
+  width: 100%;
+  max-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4dvh, 12px);
+}
+
+.goodbye-close-btn,
 .goodbye-reopen-btn {
-  max-width: 260px;
+  width: 100%;
+}
+
+@media (max-height: 690px) {
+  .start-inner {
+    padding: 6px 14px;
+    gap: 5px;
+  }
+  .brand-seal {
+    margin-bottom: 1px;
+  }
+  .brand-seal svg {
+    width: 40px;
+    height: 40px;
+  }
+  .greeting-card {
+    padding: 7px 12px;
+  }
+  .mode-card {
+    min-height: 58px;
+    padding: 7px 14px;
+  }
+  .mode-preview-bubble {
+    width: 48px;
+    height: 48px;
+  }
+  .progress-card {
+    padding: 6px 12px;
+  }
+  .pack-selector-row {
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+  }
+  .start-actions .btn-secondary {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
 }
 
 /* 모달 공통 */

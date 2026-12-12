@@ -23,7 +23,7 @@ create table if not exists lett_100.player_progress (
   total_play_sec integer not null default 0 check (total_play_sec >= 0),
   total_correct integer not null default 0 check (total_correct >= 0),
   total_mistakes integer not null default 0 check (total_mistakes >= 0),
-  stage_level integer not null default 1 check (stage_level between 1 and 6),
+  stage_level integer not null default 1 check (stage_level between 1 and 50),
   updated_at timestamptz not null default now()
 );
 
@@ -46,14 +46,14 @@ create table if not exists lett_100.game_records (
   id bigint generated always as identity primary key,
   player_id text not null check (char_length(player_id) between 8 and 80),
   nickname text not null default '선비',
-  stage_level integer not null default 1 check (stage_level between 1 and 6),
+  stage_level integer not null default 1 check (stage_level between 1 and 50),
   mode text not null check (mode in ('easy', 'hard')),
   score integer not null check (score >= 0 and score <= 10000),
   elapsed_sec integer not null check (elapsed_sec >= 1 and elapsed_sec <= 86400),
   mistakes integer not null check (mistakes >= 0 and mistakes <= 1000),
   brain_age integer not null check (brain_age between 32 and 48),
   title text not null check (char_length(title) between 1 and 40),
-  unlocked_count integer not null check (unlocked_count between 0 and 100),
+  unlocked_count integer not null check (unlocked_count between 0 and 5000),
   created_at timestamptz not null default now()
 );
 
@@ -73,8 +73,8 @@ create table if not exists lett_100.visit_logs (
   player_id text not null check (char_length(player_id) between 8 and 80),
   nickname text not null default '선비',
   visit_day integer not null default 1 check (visit_day >= 1),
-  stage_level integer not null default 1 check (stage_level between 1 and 6),
-  unlocked_count integer not null default 0 check (unlocked_count between 0 and 100),
+  stage_level integer not null default 1 check (stage_level between 1 and 50),
+  unlocked_count integer not null default 0 check (unlocked_count between 0 and 5000),
   is_first_visit boolean not null default false,
   referrer text not null default '',
   user_agent text not null default '',
@@ -151,7 +151,7 @@ create policy "lett100_records_insert"
     and mode in ('easy', 'hard')
     and score >= 0
     and brain_age between 32 and 48
-    and unlocked_count between 0 and 100
+    and unlocked_count between 0 and 5000
   );
 
 drop policy if exists "lett100_visit_logs_select" on lett_100.visit_logs;
@@ -169,6 +169,23 @@ create policy "lett100_visit_logs_insert"
   with check (
     char_length(player_id) between 8 and 80
     and visit_day >= 1
-    and stage_level between 1 and 6
-    and unlocked_count between 0 and 100
+    and stage_level between 1 and 50
+    and unlocked_count between 0 and 5000
   );
+
+-- 6. v1.3.0 (2,000자 확장) 기존 테이블 제약 멱등 확장
+alter table lett_100.player_progress
+  drop constraint if exists player_progress_stage_level_check,
+  add constraint player_progress_stage_level_check check (stage_level between 1 and 50);
+
+alter table lett_100.game_records
+  drop constraint if exists game_records_stage_level_check,
+  add constraint game_records_stage_level_check check (stage_level between 1 and 50),
+  drop constraint if exists game_records_unlocked_count_check,
+  add constraint game_records_unlocked_count_check check (unlocked_count between 0 and 5000);
+
+alter table lett_100.visit_logs
+  drop constraint if exists visit_logs_stage_level_check,
+  add constraint visit_logs_stage_level_check check (stage_level between 1 and 50),
+  drop constraint if exists visit_logs_unlocked_count_check,
+  add constraint visit_logs_unlocked_count_check check (unlocked_count between 0 and 5000);

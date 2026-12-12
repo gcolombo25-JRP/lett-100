@@ -22,7 +22,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="./js/app.js"></script>
@@ -86,9 +86,13 @@
 
         <footer class="start-footer">
           <div class="progress-card">
+            <div class="pack-selector-row">
+              <label for="select-pack" class="pack-select-label">도전할 권</label>
+              <select id="select-pack" class="pack-select" aria-label="도전할 한자 권 선택"></select>
+            </div>
             <div class="progress-text-row">
-              <span>나의 100자 정복 현황</span>
-              <span class="progress-count-text"><strong id="start-progress-count">0</strong> / 100자</span>
+              <span id="start-progress-label">현재 권 정복 현황</span>
+              <span class="progress-count-text"><strong id="start-progress-count">0</strong> / <span id="start-progress-max">200</span>자</span>
             </div>
             <div class="progress-track" aria-hidden="true">
               <div id="start-progress-fill" class="progress-fill" style="width: 0%;"></div>
@@ -269,15 +273,17 @@
       </div>
     </section>
 
-    <!-- 4. 100자 도감 화면 -->
-    <section id="screen-codex" class="screen" aria-label="100자 도감 화면">
+    <!-- 4. 전체 한자 도감 화면 -->
+    <section id="screen-codex" class="screen" aria-label="한자 도감 화면">
       <header class="codex-header">
         <div class="codex-title-group">
-          <h2 class="codex-title">100자 도감</h2>
-          <span id="codex-count" class="codex-count">0 / 100자</span>
+          <h2 class="codex-title">한자 도감</h2>
+          <span id="codex-count" class="codex-count">0 / 2,000자</span>
         </div>
         <button type="button" id="btn-close-codex" class="topbar-btn">닫기</button>
       </header>
+
+      <nav id="codex-tabs" class="codex-tabs" role="tablist" aria-label="도감 권 선택"></nav>
 
       <div class="screen-scroll codex-scroll">
         <div id="codex-list" class="codex-list"></div>
@@ -346,8 +352,11 @@
         </div>
         <h2 class="goodbye-title">오늘도 두뇌 운동 수고하셨습니다!</h2>
         <p id="goodbye-summary-text" class="goodbye-summary"></p>
-        <p class="goodbye-note">모든 기록이 안전하게 저장되었습니다.<br>브라우저 창이나 탭을 닫아 종료해 주세요.</p>
-        <button type="button" id="btn-reopen-app" class="btn-primary goodbye-reopen-btn">다시 열기</button>
+        <p id="goodbye-note-text" class="goodbye-note">모든 기록이 안전하게 저장되었습니다.<br>아래 버튼을 누르거나 브라우저 창을 닫아 종료해 주세요.</p>
+        <div class="goodbye-actions">
+          <button type="button" id="btn-close-window" class="btn-danger goodbye-close-btn">창 닫고 종료하기</button>
+          <button type="button" id="btn-reopen-app" class="btn-secondary goodbye-reopen-btn">처음으로 돌아가기</button>
+        </div>
       </div>
     </section>
 
@@ -382,18 +391,6 @@
         <div class="modal-actions-row">
           <button type="button" id="btn-cancel-nickname" class="btn-secondary">취소</button>
           <button type="button" id="btn-save-nickname" class="btn-primary">저장하기</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 프로그램 종료 확인 모달 -->
-    <div id="modal-exit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title" hidden>
-      <div class="modal-card">
-        <h2 id="exit-modal-title" class="modal-title">프로그램을 종료할까요?</h2>
-        <p id="exit-summary-text" class="modal-desc">지금까지의 모든 기록은 안전하게 저장됩니다.</p>
-        <div class="modal-actions-row">
-          <button type="button" id="btn-cancel-exit" class="btn-secondary">계속 즐기기</button>
-          <button type="button" id="btn-confirm-exit" class="btn-danger">네, 종료합니다</button>
         </div>
       </div>
     </div>

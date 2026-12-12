@@ -3,12 +3,16 @@
 // ============================================================================
 
 import {
-  PHRASES,
+  PACK_CATALOG,
+  TOTAL_CHARS_COUNT,
   calculateBrainAge,
   generateRandomNickname,
   getDistractorsForPhrase,
+  getPackMeta,
   getResultTitle,
   getStageInfo,
+  loadPack,
+  migrateLegacyProgress,
   shuffleArray,
   withRoJosa,
 } from './data.js';
@@ -40,7 +44,10 @@ const screens = {
 };
 
 const els = {
+  selectPack: document.getElementById('select-pack'),
+  startProgressLabel: document.getElementById('start-progress-label'),
   startProgressCount: document.getElementById('start-progress-count'),
+  startProgressMax: document.getElementById('start-progress-max'),
   startProgressFill: document.getElementById('start-progress-fill'),
   startTodayBadge: document.getElementById('start-today-badge'),
   greetingHeadline: document.getElementById('greeting-headline'),
@@ -89,6 +96,7 @@ const els = {
   btnResultExit: document.getElementById('btn-result-exit'),
 
   codexCount: document.getElementById('codex-count'),
+  codexTabs: document.getElementById('codex-tabs'),
   codexList: document.getElementById('codex-list'),
   btnCloseCodex: document.getElementById('btn-close-codex'),
   btnClearCodex: document.getElementById('btn-clear-codex'),
@@ -99,6 +107,8 @@ const els = {
   btnShareProgramCopy: document.getElementById('btn-share-program-copy'),
 
   goodbyeSummaryText: document.getElementById('goodbye-summary-text'),
+  goodbyeNoteText: document.getElementById('goodbye-note-text'),
+  btnCloseWindow: document.getElementById('btn-close-window'),
   btnReopenApp: document.getElementById('btn-reopen-app'),
 
   modalWelcome: document.getElementById('modal-welcome'),
@@ -113,11 +123,6 @@ const els = {
   btnCancelNickname: document.getElementById('btn-cancel-nickname'),
   btnSaveNickname: document.getElementById('btn-save-nickname'),
 
-  modalExit: document.getElementById('modal-exit'),
-  exitSummaryText: document.getElementById('exit-summary-text'),
-  btnCancelExit: document.getElementById('btn-cancel-exit'),
-  btnConfirmExit: document.getElementById('btn-confirm-exit'),
-
   fxCanvas: document.getElementById('fx-canvas'),
   toast: document.getElementById('toast'),
 };
@@ -129,6 +134,7 @@ let codexState = loadCodexState();
 let currentScreen = 'start';
 let previousScreenBeforeCodex = 'start';
 let previousScreenBeforeShare = 'start';
+let activeCodexPackId = 'cheoja-1';
 let guideTimerId = null;
 let transitionTimerId = null;
 let toastTimerId = null;
@@ -190,6 +196,8 @@ function loadCodexState() {
     visitCount: 0,
     unlockedSlots: [],
     completedPhrases: [],
+    selectedPackId: 'cheoja-1',
+    schemaVersion: 2,
     todayDate: today,
     todayRounds: 0,
     totalGames: 0,
@@ -205,6 +213,14 @@ function loadCodexState() {
     const parsed = JSON.parse(raw);
     const sameDay = parsed.todayDate === today;
     const rawNickname = typeof parsed.nickname === 'string' ? parsed.nickname.trim() : '';
+    const rawUnlocked = Array.isArray(parsed.unlockedSlots) ? parsed.unlockedSlots : [];
+    const rawCompleted = Array.isArray(parsed.completedPhrases) ? parsed.completedPhrases : [];
+    const schemaVer = Number.isFinite(parsed.schemaVersion) ? parsed.schemaVersion : 1;
+    const migrated = migrateLegacyProgress(rawUnlocked, rawCompleted, schemaVer);
+    const packId = typeof parsed.selectedPackId === 'string' && PACK_CATALOG.some((p) => p.id === parsed.selectedPackId)
+      ? parsed.selectedPackId
+      : 'cheoja-1';
+
     return {
       nickname: rawNickname.length >= 2 ? rawNickname.slice(0, 12) : generateRandomNickname(),
       hasSeenWelcome: Boolean(parsed.hasSeenWelcome),
@@ -212,8 +228,10 @@ function loadCodexState() {
       lastVisitDate: typeof parsed.lastVisitDate === 'string' ? parsed.lastVisitDate : '',
       visitDays: Number.isFinite(parsed.visitDays) ? parsed.visitDays : 0,
       visitCount: Number.isFinite(parsed.visitCount) ? parsed.visitCount : 0,
-      unlockedSlots: Array.isArray(parsed.unlockedSlots) ? parsed.unlockedSlots : [],
-      completedPhrases: Array.isArray(parsed.completedPhrases) ? parsed.completedPhrases : [],
+      unlockedSlots: migrated.unlockedSlots,
+      completedPhrases: migrated.completedPhrases,
+      selectedPackId: packId,
+      schemaVersion: 2,
       todayDate: today,
       todayRounds: sameDay && Number.isFinite(parsed.todayRounds) ? parsed.todayRounds : 0,
       totalGames: Number.isFinite(parsed.totalGames) ? parsed.totalGames : 0,
@@ -357,11 +375,48 @@ function syncSoundButtons() {
   });
 }
 
+function getPackUnlockedCount(packMeta) {
+  const minId = packMeta.startId;
+  const maxId = packMeta.startId + packMeta.count - 1;
+  let count = 0;
+  for (const key of codexState.unlockedSlots) {
+    const pid = Number(String(key).split(':')[0]);
+    if (pid >= minId && pid <= maxId) count += 1;
+  }
+  return count;
+}
+
+function initPackSelector() {
+  if (!els.selectPack) return;
+  els.selectPack.innerHTML = '';
+  for (const meta of PACK_CATALOG) {
+    const opt = document.createElement('option');
+    opt.value = meta.id;
+    opt.textContent = `${meta.title} (${meta.count * 4}자)`;
+    els.selectPack.appendChild(opt);
+  }
+  els.selectPack.value = codexState.selectedPackId || 'cheoja-1';
+}
+
 function refreshStartProgress() {
   const count = getUnlockedCount();
   const stage = getStageInfo(count);
-  els.startProgressCount.textContent = String(count);
-  els.startProgressFill.style.width = `${Math.min(100, count)}%`;
+  const packMeta = getPackMeta(codexState.selectedPackId);
+  const packMax = packMeta.count * 4;
+  const packUnlocked = getPackUnlockedCount(packMeta);
+
+  if (els.selectPack) {
+    els.selectPack.value = packMeta.id;
+  }
+  if (els.startProgressLabel) {
+    els.startProgressLabel.textContent = `${packMeta.title} (전체 ${count.toLocaleString('ko-KR')}/${TOTAL_CHARS_COUNT.toLocaleString('ko-KR')}자)`;
+  }
+  els.startProgressCount.textContent = String(packUnlocked);
+  if (els.startProgressMax) {
+    els.startProgressMax.textContent = String(packMax);
+  }
+  const pct = packMax > 0 ? Math.min(100, Math.round((packUnlocked / packMax) * 100)) : 0;
+  els.startProgressFill.style.width = `${pct}%`;
 
   const visitDays = Math.max(1, codexState.visitDays || 1);
   const visitCount = Math.max(1, codexState.visitCount || 1);
@@ -435,20 +490,20 @@ function formatDurationKorean(totalSec) {
 // 게임 진행 로직
 // ============================================================================
 
-function selectRoundPhrases() {
+function selectRoundPhrases(packPhrases) {
   const completedSet = new Set(codexState.completedPhrases);
-  const remaining = PHRASES.filter((p) => !completedSet.has(p.id));
+  const remaining = packPhrases.filter((p) => !completedSet.has(p.id));
 
   if (remaining.length >= ROUND_SIZE) {
     return remaining.slice(0, ROUND_SIZE);
   }
 
   if (remaining.length > 0) {
-    const fillerPool = shuffleArray(PHRASES.filter((p) => completedSet.has(p.id)));
+    const fillerPool = shuffleArray(packPhrases.filter((p) => completedSet.has(p.id)));
     return [...remaining, ...fillerPool.slice(0, ROUND_SIZE - remaining.length)];
   }
 
-  return shuffleArray(PHRASES).slice(0, ROUND_SIZE);
+  return shuffleArray(packPhrases).slice(0, ROUND_SIZE);
 }
 
 function isFullscreenSupported() {
@@ -519,13 +574,15 @@ function toggleFullscreen() {
   }
 }
 
-function startRound(mode) {
+async function startRound(mode) {
   sound.unlock();
   sound.playClick();
   enterFullscreen();
 
+  const packPhrases = await loadPack(codexState.selectedPackId);
+
   session.mode = mode;
-  session.phrases = selectRoundPhrases();
+  session.phrases = selectRoundPhrases(packPhrases);
   session.phraseIndex = 0;
   session.slotIndex = 0;
   session.score = 0;
@@ -922,11 +979,12 @@ function finishRound() {
   }
 
   if (newlyUnlocked > 0) {
-    els.resultCodexSummary.textContent = `이번 판으로 ${newlyUnlocked}자 추가! 누적 ${totalUnlocked} / 100자`;
+    els.resultCodexSummary.textContent = `이번 판으로 ${newlyUnlocked}자 추가! 누적 ${totalUnlocked.toLocaleString('ko-KR')} / ${TOTAL_CHARS_COUNT.toLocaleString('ko-KR')}자`;
   } else {
-    els.resultCodexSummary.textContent = `누적 ${totalUnlocked} / 100자 정복 완료`;
+    els.resultCodexSummary.textContent = `누적 ${totalUnlocked.toLocaleString('ko-KR')} / ${TOTAL_CHARS_COUNT.toLocaleString('ko-KR')}자 정복 중`;
   }
-  els.resultProgressFill.style.width = `${Math.min(100, totalUnlocked)}%`;
+  const totalPct = Math.min(100, Math.round((totalUnlocked / TOTAL_CHARS_COUNT) * 100));
+  els.resultProgressFill.style.width = `${totalPct}%`;
 
   showScreen('result');
   refreshStartProgress();
@@ -978,7 +1036,7 @@ async function handleShareResult() {
   const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
   const shareUrl = isHttp ? window.location.href.split('#')[0] : '';
   const suffix = isHttp ? `👉 ${shareUrl}` : '👉 톡톡 100자문';
-  const message = `📜 [톡톡 100자문] ${codexState.nickname}님이 오늘 '${summary.title}' 했습니다! (두뇌 나이 ${summary.brainAge}세 · 누적 ${summary.totalUnlocked}/100자 정복) ${suffix}`;
+  const message = `📜 [톡톡 100자문] ${codexState.nickname}님이 오늘 '${summary.title}' 했습니다! (두뇌 나이 ${summary.brainAge}세 · 누적 ${summary.totalUnlocked}/${TOTAL_CHARS_COUNT}자 정복) ${suffix}`;
 
   const copied = await copyTextSafely(message);
   if (copied) {
@@ -1008,56 +1066,73 @@ async function handleShareResult() {
 function openCodex(fromScreen) {
   sound.playClick();
   previousScreenBeforeCodex = fromScreen;
+  activeCodexPackId = codexState.selectedPackId || 'cheoja-1';
   resetClearCodexButton();
-  renderCodex();
+  void renderCodex();
   showScreen('codex');
 }
 
-function renderCodex() {
+function renderCodexTabs() {
+  if (!els.codexTabs) return;
+  els.codexTabs.innerHTML = '';
+  for (const meta of PACK_CATALOG) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `codex-tab${meta.id === activeCodexPackId ? ' is-active' : ''}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(meta.id === activeCodexPackId));
+    btn.textContent = meta.shortTitle;
+    btn.addEventListener('click', () => {
+      sound.playClick();
+      activeCodexPackId = meta.id;
+      void renderCodex();
+    });
+    els.codexTabs.appendChild(btn);
+  }
+}
+
+async function renderCodex() {
   const unlockedSet = new Set(codexState.unlockedSlots);
   const total = unlockedSet.size;
-  els.codexCount.textContent = `${total} / 100자`;
+  els.codexCount.textContent = `${total.toLocaleString('ko-KR')} / ${TOTAL_CHARS_COUNT.toLocaleString('ko-KR')}자`;
+
+  renderCodexTabs();
+  const meta = getPackMeta(activeCodexPackId);
+  const items = await loadPack(meta.id);
 
   els.codexList.innerHTML = '';
 
-  const groups = [
-    { heading: '천자문 명구 (1~10)', items: PHRASES.slice(0, 10) },
-    { heading: '생활 사자성어 (11~25)', items: PHRASES.slice(10) },
-  ];
+  const titleEl = document.createElement('h3');
+  titleEl.className = 'codex-group-title';
+  titleEl.textContent = `${meta.title} · ${meta.desc}`;
+  els.codexList.appendChild(titleEl);
 
-  for (const group of groups) {
-    const titleEl = document.createElement('h3');
-    titleEl.className = 'codex-group-title';
-    titleEl.textContent = group.heading;
-    els.codexList.appendChild(titleEl);
+  for (const phrase of items) {
+    let phraseUnlocked = 0;
+    const cellsHtml = phrase.chars
+      .map((c, idx) => {
+        const unlocked = unlockedSet.has(`${phrase.id}:${idx}`);
+        if (unlocked) phraseUnlocked += 1;
+        return `
+          <div class="codex-cell ${unlocked ? 'is-unlocked' : ''}">
+            <span class="codex-cell-hanja">${unlocked ? c.hanja : '?'}</span>
+            <span class="codex-cell-eum">${c.eum}</span>
+          </div>
+        `;
+      })
+      .join('');
 
-    for (const phrase of group.items) {
-      let phraseUnlocked = 0;
-      const cellsHtml = phrase.chars
-        .map((c, idx) => {
-          const unlocked = unlockedSet.has(`${phrase.id}:${idx}`);
-          if (unlocked) phraseUnlocked += 1;
-          return `
-            <div class="codex-cell ${unlocked ? 'is-unlocked' : ''}">
-              <span class="codex-cell-hanja">${unlocked ? c.hanja : '?'}</span>
-              <span class="codex-cell-eum">${c.eum}</span>
-            </div>
-          `;
-        })
-        .join('');
-
-      const card = document.createElement('article');
-      card.className = 'codex-card';
-      card.innerHTML = `
-        <div class="codex-card-top">
-          <span class="codex-card-num">${phrase.id}번 · ${phrase.word}</span>
-          <span class="codex-card-status">${phraseUnlocked === 4 ? '정복 완료' : `${phraseUnlocked} / 4자`}</span>
-        </div>
-        <div class="codex-stamps">${cellsHtml}</div>
-        <p class="codex-meaning">${phrase.meaning}</p>
-      `;
-      els.codexList.appendChild(card);
-    }
+    const card = document.createElement('article');
+    card.className = 'codex-card';
+    card.innerHTML = `
+      <div class="codex-card-top">
+        <span class="codex-card-num">${phrase.id}번 · ${phrase.word}</span>
+        <span class="codex-card-status">${phraseUnlocked === 4 ? '정복 완료' : `${phraseUnlocked} / 4자`}</span>
+      </div>
+      <div class="codex-stamps">${cellsHtml}</div>
+      <p class="codex-meaning">${phrase.meaning}</p>
+    `;
+    els.codexList.appendChild(card);
   }
 }
 
@@ -1140,7 +1215,7 @@ function getProgramShareContent() {
   const shareUrl = isHttp ? window.location.origin + '/' : 'https://lett-100.pages.dev/';
   const count = getUnlockedCount();
   const stage = getStageInfo(count);
-  const message = `📜 [톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐]\n${codexState.nickname}님이 추천합니다! (${stage.label} · ${count}/100자 정복 중)\n천자문과 사자성어를 손끝으로 톡톡 눌러 맞히는 우리말 두뇌 퍼즐, 앱 설치 없이 바로 해보세요!\n👉 ${shareUrl}`;
+  const message = `📜 [톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐]\n${codexState.nickname}님이 추천합니다! (${stage.label} · ${count}/${TOTAL_CHARS_COUNT}자 정복 중)\n천자문·사자성어·생활한자 2,000자를 손끝으로 톡톡 눌러 맞히는 두뇌 퍼즐, 앱 설치 없이 바로 해보세요!\n👉 ${shareUrl}`;
   return { shareUrl, message };
 }
 
@@ -1189,18 +1264,8 @@ async function handleProgramShareNative() {
   }
 }
 
-function openExitModal() {
+function handleDirectExit() {
   sound.playClick();
-  const count = getUnlockedCount();
-  const stage = getStageInfo(count);
-  const days = Math.max(1, codexState.visitDays || 1);
-  els.exitSummaryText.textContent = `${codexState.nickname}님의 출석 ${days}일차 · ${stage.label} (${count}/100자) 기록이 안전하게 저장되었습니다.`;
-  els.modalExit.hidden = false;
-}
-
-function handleConfirmExit() {
-  sound.playClick();
-  els.modalExit.hidden = true;
   const count = getUnlockedCount();
   const stage = getStageInfo(count);
   const days = Math.max(1, codexState.visitDays || 1);
@@ -1208,9 +1273,45 @@ function handleConfirmExit() {
   saveCodexState();
   void syncProgressToCloud(codexState, stage.level);
 
-  els.goodbyeSummaryText.textContent = `${codexState.nickname}님 · 출석 ${days}일차 · ${stage.label} (${count}/100자 정복)`;
+  els.goodbyeSummaryText.textContent = `${codexState.nickname}님 · 출석 ${days}일차 · ${stage.label} (${count}/${TOTAL_CHARS_COUNT}자 정복 · 누적 ${codexState.totalScore || 0}점)`;
+  if (els.goodbyeNoteText) {
+    els.goodbyeNoteText.innerHTML = '모든 기록이 안전하게 저장되었습니다.<br>아래 버튼을 누르거나 창을 닫아 종료해 주세요.';
+  }
   exitFullscreen();
   showScreen('goodbye');
+}
+
+function tryCloseBrowserWindow() {
+  sound.playClick();
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+
+  // 1. 카카오톡 인앱 브라우저 닫기 시도
+  if (/KAKAOTALK/i.test(ua)) {
+    try {
+      window.location.href = 'kakaotalk://inappbrowser/close';
+    } catch {
+      // 무시
+    }
+  }
+
+  // 2. 일반 브라우저 / 팝업 / 웹뷰 창 닫기 시도
+  try {
+    window.open('', '_self');
+    window.close();
+  } catch {
+    // 무시
+  }
+
+  // 3. 브라우저 보안 정책으로 닫히지 않은 경우 안내
+  window.setTimeout(() => {
+    if (!window.closed) {
+      if (els.goodbyeNoteText) {
+        els.goodbyeNoteText.innerHTML =
+          '브라우저 보안 정책상 자동으로 창이 닫히지 않았습니다.<br><strong>화면 상단/하단의 닫기(X) 또는 뒤로가기</strong>를 눌러 종료해 주세요.';
+      }
+      showToast('창 상단/하단의 닫기(X)를 눌러 종료해 주세요', 2600);
+    }
+  }, 260);
 }
 
 // ============================================================================
@@ -1259,13 +1360,22 @@ function bindEvents() {
     }
   });
 
-  // 시작 화면 버튼 & 사용자 이름/공유/종료
+  // 시작 화면 버튼 & 사용자 이름/권 선택/공유/종료
+  if (els.selectPack) {
+    els.selectPack.addEventListener('change', () => {
+      sound.playClick();
+      codexState.selectedPackId = els.selectPack.value;
+      saveCodexState();
+      refreshStartProgress();
+      void loadPack(codexState.selectedPackId);
+    });
+  }
   els.btnEditNickname.addEventListener('click', openNicknameModal);
   els.btnModeEasy.addEventListener('click', () => startRound('easy'));
   els.btnModeHard.addEventListener('click', () => startRound('hard'));
   els.btnOpenCodex.addEventListener('click', () => openCodex('start'));
   els.btnOpenShare.addEventListener('click', () => openShareScreen('start'));
-  els.btnExitApp.addEventListener('click', openExitModal);
+  els.btnExitApp.addEventListener('click', handleDirectExit);
 
   // 소리 켜기/끄기 토글
   const toggleSound = () => {
@@ -1297,7 +1407,7 @@ function bindEvents() {
     refreshStartProgress();
     showScreen('start');
   });
-  els.btnResultExit.addEventListener('click', openExitModal);
+  els.btnResultExit.addEventListener('click', handleDirectExit);
 
   // 공유 화면 버튼
   els.btnCloseShare.addEventListener('click', () => {
@@ -1337,12 +1447,10 @@ function bindEvents() {
     }
   });
 
-  // 종료 확인 & 종료 인사 화면
-  els.btnCancelExit.addEventListener('click', () => {
-    sound.playClick();
-    els.modalExit.hidden = true;
-  });
-  els.btnConfirmExit.addEventListener('click', handleConfirmExit);
+  // 종료 인사 화면 창 닫기 & 처음 복귀
+  if (els.btnCloseWindow) {
+    els.btnCloseWindow.addEventListener('click', tryCloseBrowserWindow);
+  }
   els.btnReopenApp.addEventListener('click', () => {
     sound.playClick();
     refreshStartProgress();
@@ -1375,19 +1483,20 @@ async function hydrateFromCloud() {
   const cloud = await fetchCloudProgress();
   if (!cloud) return;
 
+  const migratedCloud = migrateLegacyProgress(
+    Array.isArray(cloud.unlocked_slots) ? cloud.unlocked_slots : [],
+    Array.isArray(cloud.completed_phrases) ? cloud.completed_phrases : [],
+    1
+  );
   const slotSet = new Set(codexState.unlockedSlots);
-  if (Array.isArray(cloud.unlocked_slots)) {
-    cloud.unlocked_slots.forEach((s) => {
-      if (typeof s === 'string') slotSet.add(s);
-    });
-  }
+  migratedCloud.unlockedSlots.forEach((s) => {
+    if (typeof s === 'string') slotSet.add(s);
+  });
 
   const phraseSet = new Set(codexState.completedPhrases);
-  if (Array.isArray(cloud.completed_phrases)) {
-    cloud.completed_phrases.forEach((id) => {
-      if (Number.isFinite(id)) phraseSet.add(id);
-    });
-  }
+  migratedCloud.completedPhrases.forEach((id) => {
+    if (Number.isFinite(id)) phraseSet.add(id);
+  });
 
   codexState.unlockedSlots = Array.from(slotSet);
   codexState.completedPhrases = Array.from(phraseSet);
@@ -1430,11 +1539,13 @@ async function hydrateFromCloud() {
 
 function init() {
   const showFirstVisitWelcome = recordSessionVisit();
+  initPackSelector();
   syncSoundButtons();
   syncFullscreenButton();
   refreshStartProgress();
   bindEvents();
   showScreen('start');
+  void loadPack(codexState.selectedPackId);
 
   if (showFirstVisitWelcome) {
     els.welcomeNicknameDisplay.textContent = codexState.nickname;
