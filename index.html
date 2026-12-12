@@ -47,6 +47,15 @@
           <p id="start-today-badge" class="today-badge" hidden></p>
         </header>
 
+        <section id="user-greeting-card" class="greeting-card" aria-label="접속 안내 및 내 이름">
+          <div class="greeting-top-row">
+            <strong id="greeting-headline" class="greeting-headline">반갑습니다, 선비님!</strong>
+            <button type="button" id="btn-edit-nickname" class="btn-inline-edit">이름 수정</button>
+          </div>
+          <p id="greeting-status" class="greeting-status">첫 방문 · 1단계 시작</p>
+          <p id="greeting-stats" class="greeting-stats">누적 접속 1회 · 완주 0판 · 최고 0점</p>
+        </section>
+
         <div class="mode-list" role="group" aria-label="난이도 선택">
           <button type="button" id="btn-mode-easy" class="mode-card mode-card--easy">
             <div class="mode-card-text">
@@ -106,6 +115,24 @@
                 <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
               <span class="sound-label">소리 켜짐</span>
+            </button>
+
+            <button type="button" id="btn-open-share" class="btn-secondary">
+              <svg class="icon-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="18" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M8.3 10.9l7.4-4.2M8.3 13.1l7.4 4.2" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>공유하기</span>
+            </button>
+
+            <button type="button" id="btn-exit-app" class="btn-secondary btn-exit-soft">
+              <svg class="icon-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>종료하기</span>
             </button>
           </div>
         </footer>
@@ -225,6 +252,7 @@
               <button type="button" id="btn-result-codex" class="btn-secondary">100자 도감 보기</button>
               <button type="button" id="btn-result-home" class="btn-secondary">처음으로</button>
             </div>
+            <button type="button" id="btn-result-exit" class="btn-secondary btn-exit-soft">프로그램 종료하기</button>
           </div>
         </div>
       </div>
@@ -247,6 +275,117 @@
         </div>
       </div>
     </section>
+
+    <!-- 5. 프로그램 공유 및 사용법 안내 화면 -->
+    <section id="screen-share" class="screen" aria-label="프로그램 공유하기">
+      <header class="codex-header">
+        <div class="codex-title-group">
+          <h2 class="codex-title">프로그램 공유하기</h2>
+        </div>
+        <button type="button" id="btn-close-share" class="topbar-btn">닫기</button>
+      </header>
+
+      <div class="screen-scroll share-scroll">
+        <div class="share-intro-card">
+          <p class="share-lead">가족·지인 카톡방에 아래 안내를 보내면 앱 설치 없이 바로 함께 즐기실 수 있습니다.</p>
+          <div id="share-preview-text" class="share-preview-box"></div>
+
+          <div class="share-btn-group">
+            <button type="button" id="btn-share-program-native" class="btn-share">
+              <svg class="icon-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M12 3.5c-5.25 0-9.5 3.32-9.5 7.41 0 2.66 1.78 5 4.46 6.32l-.96 3.52 4.02-2.66c.64.09 1.3.14 1.98.14 5.25 0 9.5-3.32 9.5-7.41S17.25 3.5 12 3.5Z" fill="currentColor"/>
+              </svg>
+              <span>바로 공유하기 (카톡·문자)</span>
+            </button>
+            <button type="button" id="btn-share-program-copy" class="btn-primary">
+              <span>주소·안내문 복사하기</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="share-guide-card" aria-label="공유 버튼 사용법 안내">
+          <h3 class="share-guide-title">공유 버튼 사용법 안내</h3>
+          <ol class="share-guide-steps">
+            <li>
+              <strong>1단계 · 버튼 누르기</strong>
+              <span>위 노란색 <em>[바로 공유하기]</em>를 누르시면 휴대폰의 공유 창(카톡·문자)이 바로 열립니다. (창이 안 뜨면 <em>[주소·안내문 복사하기]</em>를 눌러주세요.)</span>
+            </li>
+            <li>
+              <strong>2단계 · 대화방에 붙여넣기</strong>
+              <span>가족·친구 카톡방에 들어가서 글 입력 칸을 손가락으로 <strong>꾹 1초</strong> 누른 뒤 <strong>[붙여넣기]</strong>를 선택하세요.</span>
+            </li>
+            <li>
+              <strong>3단계 · 보내기 완료</strong>
+              <span>전송 버튼을 누르면 상대방도 별도 설치 없이 주소를 눌러 바로 두뇌 퍼즐을 시작할 수 있습니다.</span>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- 6. 명시적 종료 인사 화면 -->
+    <section id="screen-goodbye" class="screen" aria-label="프로그램 종료 화면">
+      <div class="goodbye-inner">
+        <div class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 72 72" width="68" height="68" role="img" aria-label="완주 낙관">
+            <rect x="4" y="4" width="64" height="64" rx="12" fill="#C83E37"/>
+            <rect x="9" y="9" width="54" height="54" rx="8" fill="none" stroke="#FFF9F2" stroke-width="2"/>
+            <text x="36" y="45" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="28" fill="#FFF9F2">安</text>
+          </svg>
+        </div>
+        <h2 class="goodbye-title">오늘도 두뇌 운동 수고하셨습니다!</h2>
+        <p id="goodbye-summary-text" class="goodbye-summary"></p>
+        <p class="goodbye-note">모든 기록이 안전하게 저장되었습니다.<br>브라우저 창이나 탭을 닫아 종료해 주세요.</p>
+        <button type="button" id="btn-reopen-app" class="btn-primary goodbye-reopen-btn">다시 열기</button>
+      </div>
+    </section>
+
+    <!-- 첫 방문 환영 & 간단 소개 모달 -->
+    <div id="modal-welcome" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-seal-tag">첫 만남 환영</div>
+        <h2 id="welcome-modal-title" class="modal-title">반갑습니다!</h2>
+        <p class="modal-lead">
+          <strong id="welcome-nickname-display" class="highlight-nickname">청풍선비42</strong>님으로 자동 등록되었습니다.
+        </p>
+        <button type="button" id="btn-welcome-rename" class="btn-inline-edit modal-rename-btn">내 이름 바꾸기</button>
+
+        <ul class="welcome-points">
+          <li><strong>천자문·사자성어 100자</strong>를 하루 5문제씩 가볍게 익히는 두뇌 건강 퍼즐입니다.</li>
+          <li><strong>시간 제한이나 탈락이 없으니</strong> 천천히 뜻을 보며 둥둥 떠다니는 한자 방울을 눌러보세요.</li>
+          <li><strong>앞 글자부터 순서대로</strong> 4글자를 꾹꾹 누르면 붉은 도장이 찍히고 100자 도감이 채워집니다.</li>
+        </ul>
+
+        <button type="button" id="btn-welcome-start" class="btn-primary">알겠습니다, 시작해 볼까요?</button>
+      </div>
+    </div>
+
+    <!-- 사용자 이름 수정 모달 -->
+    <div id="modal-nickname" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nickname-modal-title" hidden>
+      <div class="modal-card">
+        <h2 id="nickname-modal-title" class="modal-title">내 이름 바꾸기</h2>
+        <p class="modal-desc">함께 기록될 나만의 이름을 2~12글자로 정해보세요.</p>
+        <input id="input-nickname" class="nickname-input" type="text" maxlength="12" autocomplete="off" placeholder="예: 청풍선비42" aria-label="사용자 이름">
+        <p id="nickname-error" class="nickname-error" hidden>2~12글자 사이로 입력해 주세요.</p>
+        <button type="button" id="btn-random-nickname" class="btn-secondary modal-random-btn">다른 이름 추천받기</button>
+        <div class="modal-actions-row">
+          <button type="button" id="btn-cancel-nickname" class="btn-secondary">취소</button>
+          <button type="button" id="btn-save-nickname" class="btn-primary">저장하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 프로그램 종료 확인 모달 -->
+    <div id="modal-exit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title" hidden>
+      <div class="modal-card">
+        <h2 id="exit-modal-title" class="modal-title">프로그램을 종료할까요?</h2>
+        <p id="exit-summary-text" class="modal-desc">지금까지의 모든 기록은 안전하게 저장됩니다.</p>
+        <div class="modal-actions-row">
+          <button type="button" id="btn-cancel-exit" class="btn-secondary">계속 즐기기</button>
+          <button type="button" id="btn-confirm-exit" class="btn-danger">네, 종료합니다</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 전역 시각 효과 오버레이 캔버스 (날아가는 인주 빛방울 · 매화 꽃잎) -->
     <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>

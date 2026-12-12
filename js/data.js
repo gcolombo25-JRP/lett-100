@@ -557,3 +557,57 @@ export function withRoJosa(hangulChar) {
   }
   return '으로';
 }
+
+const NICKNAME_PREFIXES = [
+  '청풍',
+  '매화',
+  '솔바람',
+  '고운',
+  '옥빛',
+  '한지',
+  '달빛',
+  '소나무',
+  '봄볕',
+  '은하',
+  '구름',
+  '새벽',
+  '단풍',
+  '맑은',
+  '노을',
+  '대나무',
+];
+
+const NICKNAME_NOUNS = ['선비', '학사', '서생', '벗', '나그네', '지기', '명인', '다객'];
+
+/**
+ * 4060 세대가 친숙하게 사용할 수 있는 정갈한 한국어 랜덤 닉네임을 생성한다.
+ */
+export function generateRandomNickname() {
+  const prefix = NICKNAME_PREFIXES[Math.floor(Math.random() * NICKNAME_PREFIXES.length)];
+  const noun = NICKNAME_NOUNS[Math.floor(Math.random() * NICKNAME_NOUNS.length)];
+  const num = 11 + Math.floor(Math.random() * 89); // 11 ~ 99
+  return `${prefix}${noun}${num}`;
+}
+
+/**
+ * 정복한 글자 수(0~100자)에 따라 현재 단계(1단계~5단계, 100자 완성)를 반환한다.
+ */
+export function getStageInfo(unlockedCount) {
+  const count = Math.max(0, Math.min(100, Number(unlockedCount) || 0));
+  if (count >= 100) {
+    return { level: 6, label: '100자 완성', title: '명예 학사', isMastered: true };
+  }
+  if (count >= 80) {
+    return { level: 5, label: '5단계', title: '생활 사자성어 ③', isMastered: false };
+  }
+  if (count >= 60) {
+    return { level: 4, label: '4단계', title: '생활 사자성어 ②', isMastered: false };
+  }
+  if (count >= 40) {
+    return { level: 3, label: '3단계', title: '생활 사자성어 ①', isMastered: false };
+  }
+  if (count >= 20) {
+    return { level: 2, label: '2단계', title: '천자문 명구', isMastered: false };
+  }
+  return { level: 1, label: '1단계', title: '천자문 첫걸음', isMastered: false };
+}

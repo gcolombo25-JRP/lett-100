@@ -1310,3 +1310,335 @@ button:focus-visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* ==========================================================================
+   사용자 인사 카드, 2x2 하단 버튼, 모달, 공유 안내, 종료 화면
+   ========================================================================== */
+
+.greeting-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: var(--bg-hanji-card);
+  border: 1.5px solid var(--border-hanji);
+  box-shadow: var(--shadow-soft);
+}
+
+.greeting-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.greeting-headline {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.btn-inline-edit {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--celadon);
+  background-color: var(--celadon-soft);
+  color: var(--celadon-dark);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.btn-inline-edit:active {
+  transform: scale(0.96);
+}
+
+.greeting-status {
+  margin: 6px 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--celadon-dark);
+  word-break: keep-all;
+}
+
+.greeting-stats {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.btn-exit-soft {
+  color: var(--seal-red-dark);
+  border-color: rgba(200, 62, 55, 0.35);
+}
+
+/* 프로그램 공유 및 사용법 안내 화면 */
+.share-scroll {
+  padding: 16px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.share-intro-card,
+.share-guide-card {
+  padding: 16px;
+  border-radius: 18px;
+  background-color: var(--bg-hanji-card);
+  border: 1.5px solid var(--border-hanji);
+}
+
+.share-lead {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.share-preview-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #F4EDE0;
+  border: 1.5px dashed #BFAE8F;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: pre-line;
+  word-break: break-all;
+  margin-bottom: 14px;
+}
+
+.share-btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-guide-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--celadon-dark);
+}
+
+.share-guide-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-guide-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: #FFFDF8;
+  border: 1px solid var(--border-hanji);
+  font-size: 18px;
+  word-break: keep-all;
+}
+
+.share-guide-steps li strong {
+  color: var(--seal-red-dark);
+}
+
+.share-guide-steps li em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--celadon-dark);
+}
+
+/* 종료 인사 화면 */
+.goodbye-inner {
+  height: 100%;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.goodbye-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 6.2vw, 28px);
+  font-weight: 800;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.goodbye-summary {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background-color: var(--celadon-soft);
+  color: var(--celadon-dark);
+  font-size: 18px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.goodbye-note {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+.goodbye-reopen-btn {
+  max-width: 260px;
+}
+
+/* 모달 공통 */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 34, 32, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 60;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 22px 20px;
+  border-radius: 22px;
+  background-color: var(--bg-hanji-card);
+  border: 2px solid var(--border-hanji);
+  box-shadow: 0 18px 42px rgba(20, 24, 22, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-seal-tag {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--seal-red-soft);
+  color: var(--seal-red-dark);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.modal-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.modal-lead,
+.modal-desc {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+.highlight-nickname {
+  color: var(--seal-red-dark);
+  font-weight: 800;
+}
+
+.modal-rename-btn {
+  align-self: flex-start;
+}
+
+.welcome-points {
+  margin: 4px 0 6px;
+  padding: 14px 16px 14px 32px;
+  border-radius: 14px;
+  background-color: #F4EDE0;
+  border: 1px solid var(--border-hanji);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 18px;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.nickname-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--celadon);
+  background-color: #FFFFFF;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.nickname-input:focus {
+  outline: 3px solid rgba(46, 107, 98, 0.25);
+}
+
+.nickname-error {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--seal-red-dark);
+}
+
+.nickname-error[hidden] {
+  display: none;
+}
+
+.modal-random-btn {
+  width: 100%;
+}
+
+.modal-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background-color: var(--seal-red);
+  color: #FFF9F2;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(200, 62, 55, 0.25);
+}
+
+.btn-danger:active {
+  transform: scale(0.985);
+  background-color: var(--seal-red-dark);
+}

@@ -5,21 +5,46 @@
 
 create schema if not exists lett_100;
 
--- 1. 사용자별 100자 도감 및 일일 진행 현황
+-- 1. 사용자별 100자 도감, 프로필(닉네임) 및 누적 통계 현황
 create table if not exists lett_100.player_progress (
   player_id text primary key check (char_length(player_id) between 8 and 80),
+  nickname text not null default '선비',
   unlocked_slots jsonb not null default '[]'::jsonb,
   completed_phrases jsonb not null default '[]'::jsonb,
   today_date text not null default '',
   today_rounds integer not null default 0 check (today_rounds >= 0),
   best_score integer not null default 0 check (best_score >= 0),
+  first_visit_date text not null default '',
+  last_visit_date text not null default '',
+  visit_days integer not null default 1 check (visit_days >= 1),
+  visit_count integer not null default 1 check (visit_count >= 1),
+  total_games integer not null default 0 check (total_games >= 0),
+  total_play_sec integer not null default 0 check (total_play_sec >= 0),
+  total_correct integer not null default 0 check (total_correct >= 0),
+  total_mistakes integer not null default 0 check (total_mistakes >= 0),
+  stage_level integer not null default 1 check (stage_level between 1 and 6),
   updated_at timestamptz not null default now()
 );
+
+-- 기존 테이블에 신규 컬럼 멱등 추가
+alter table lett_100.player_progress
+  add column if not exists nickname text not null default '선비',
+  add column if not exists first_visit_date text not null default '',
+  add column if not exists last_visit_date text not null default '',
+  add column if not exists visit_days integer not null default 1,
+  add column if not exists visit_count integer not null default 1,
+  add column if not exists total_games integer not null default 0,
+  add column if not exists total_play_sec integer not null default 0,
+  add column if not exists total_correct integer not null default 0,
+  add column if not exists total_mistakes integer not null default 0,
+  add column if not exists stage_level integer not null default 1;
 
 -- 2. 판별(5문제 완주) 기록
 create table if not exists lett_100.game_records (
   id bigint generated always as identity primary key,
   player_id text not null check (char_length(player_id) between 8 and 80),
+  nickname text not null default '선비',
+  stage_level integer not null default 1 check (stage_level between 1 and 6),
   mode text not null check (mode in ('easy', 'hard')),
   score integer not null check (score >= 0 and score <= 10000),
   elapsed_sec integer not null check (elapsed_sec >= 1 and elapsed_sec <= 86400),
@@ -30,23 +55,50 @@ create table if not exists lett_100.game_records (
   created_at timestamptz not null default now()
 );
 
+alter table lett_100.game_records
+  add column if not exists nickname text not null default '선비',
+  add column if not exists stage_level integer not null default 1;
+
 create index if not exists idx_lett100_records_created_at
   on lett_100.game_records (created_at desc);
 
 create index if not exists idx_lett100_records_score
   on lett_100.game_records (score desc);
 
--- 3. 스키마/테이블/시퀀스 권한 (anon 최소 권한 부여)
+-- 3. 접속 및 통계 로그
+create table if not exists lett_100.visit_logs (
+  id bigint generated always as identity primary key,
+  player_id text not null check (char_length(player_id) between 8 and 80),
+  nickname text not null default '선비',
+  visit_day integer not null default 1 check (visit_day >= 1),
+  stage_level integer not null default 1 check (stage_level between 1 and 6),
+  unlocked_count integer not null default 0 check (unlocked_count between 0 and 100),
+  is_first_visit boolean not null default false,
+  referrer text not null default '',
+  user_agent text not null default '',
+  viewport text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_lett100_visit_logs_created_at
+  on lett_100.visit_logs (created_at desc);
+
+create index if not exists idx_lett100_visit_logs_player_id
+  on lett_100.visit_logs (player_id, created_at desc);
+
+-- 4. 스키마/테이블/시퀀스 권한 (anon 최소 권한 부여)
 grant usage on schema lett_100 to anon, authenticated, service_role;
 
 grant select, insert, update on lett_100.player_progress to anon, authenticated;
 grant select, insert on lett_100.game_records to anon, authenticated;
+grant select, insert on lett_100.visit_logs to anon, authenticated;
 grant all on all tables in schema lett_100 to service_role;
 grant usage, select on all sequences in schema lett_100 to anon, authenticated, service_role;
 
--- 4. 행 수준 보안(RLS) 활성화 및 검증 정책
+-- 5. 행 수준 보안(RLS) 활성화 및 검증 정책
 alter table lett_100.player_progress enable row level security;
 alter table lett_100.game_records enable row level security;
+alter table lett_100.visit_logs enable row level security;
 
 drop policy if exists "lett100_progress_select" on lett_100.player_progress;
 create policy "lett100_progress_select"
@@ -95,5 +147,24 @@ create policy "lett100_records_insert"
     and mode in ('easy', 'hard')
     and score >= 0
     and brain_age between 32 and 48
+    and unlocked_count between 0 and 100
+  );
+
+drop policy if exists "lett100_visit_logs_select" on lett_100.visit_logs;
+create policy "lett100_visit_logs_select"
+  on lett_100.visit_logs
+  for select
+  to anon, authenticated
+  using (char_length(player_id) between 8 and 80);
+
+drop policy if exists "lett100_visit_logs_insert" on lett_100.visit_logs;
+create policy "lett100_visit_logs_insert"
+  on lett_100.visit_logs
+  for insert
+  to anon, authenticated
+  with check (
+    char_length(player_id) between 8 and 80
+    and visit_day >= 1
+    and stage_level between 1 and 6
     and unlocked_count between 0 and 100
   );
