@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="format-detection" content="telephone=no">
 
-  <title>꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐</title>
-  <meta name="description" content="천자문과 사자성어 100자를 손끝으로 꾹꾹! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
+  <title>톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐</title>
+  <meta name="description" content="천자문과 사자성어 100자를 손끝으로 톡톡! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
 
   <!-- 카카오톡 미리보기용 Open Graph 태그 -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐">
-  <meta property="og:description" content="천자문과 사자성어 100자를 손끝으로 꾹꾹! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
+  <meta property="og:title" content="톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐">
+  <meta property="og:description" content="천자문과 사자성어 100자를 손끝으로 톡톡! 시간 제한 없이 즐기는 우리말 두뇌 퍼즐">
 
   <!-- 외부 이미지 없이 인라인 SVG 낙관 파비콘 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F1E7'/%3E%3Crect x='8' y='8' width='48' height='48' rx='10' fill='%23C83E37'/%3E%3Crect x='12' y='12' width='40' height='40' rx='7' fill='none' stroke='%23FFF8F0' stroke-width='2'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='serif' font-weight='800' font-size='30' fill='%23FFF8F0'%3E%E7%99%BE%3C/text%3E%3C/svg%3E">
@@ -28,7 +28,7 @@
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
-  <main id="app" aria-label="꾹꾹 100자문 게임">
+  <main id="app" aria-label="톡톡 100자문 게임">
 
     <!-- 1. 시작 화면 -->
     <section id="screen-start" class="screen is-active" aria-label="시작 화면">
@@ -38,11 +38,11 @@
             <svg viewBox="0 0 72 72" width="64" height="64" role="img" aria-label="낙관 도장">
               <rect x="4" y="4" width="64" height="64" rx="12" fill="#C83E37"/>
               <rect x="9" y="9" width="54" height="54" rx="8" fill="none" stroke="#FFF9F2" stroke-width="2"/>
-              <text x="36" y="33" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">꾹</text>
-              <text x="36" y="55" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">꾹</text>
+              <text x="36" y="33" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">톡</text>
+              <text x="36" y="55" text-anchor="middle" font-family="'Noto Serif KR', 'Batang', serif" font-weight="800" font-size="20" fill="#FFF9F2">톡</text>
             </svg>
           </div>
-          <h1 class="brand-title">꾹꾹 100자문</h1>
+          <h1 class="brand-title">톡톡 100자문</h1>
           <p class="brand-subtitle">천자문과 사자성어, 손끝으로 채우는 100자</p>
           <p id="start-today-badge" class="today-badge" hidden></p>
         </header>
@@ -142,28 +142,17 @@
     <!-- 2. 게임 진행 화면 -->
     <section id="screen-game" class="screen" aria-label="문제 풀기 화면">
       <header class="game-topbar">
-        <button type="button" id="btn-game-home" class="topbar-btn">처음으로</button>
-        <div id="game-progress" class="topbar-progress" aria-live="polite">5문제 중 1번째</div>
-        <div class="topbar-right">
-          <span id="game-score" class="topbar-score">0점</span>
-          <button type="button" id="btn-sound-game" class="topbar-btn topbar-btn--sound btn-sound" aria-label="소리 켜기 또는 끄기" aria-pressed="true">
-            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
-              <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
-              <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span class="sound-short-label">소리</span>
-          </button>
-        </div>
-      </header>
+        <button type="button" id="btn-game-home" class="topbar-btn">처음</button>
 
-      <section class="question-board" aria-label="문제 뜻풀이와 도장 칸">
-        <div class="phrase-meta">
-          <span id="phrase-category" class="category-pill">천자문 명구</span>
+        <div class="topbar-center">
+          <div class="topbar-status-line">
+            <span id="game-progress" class="topbar-progress" aria-live="polite">1/5 · 천자문</span>
+            <span id="game-score" class="topbar-score">0점</span>
+          </div>
           <span id="streak-pill" class="streak-pill" hidden></span>
+        </div>
+
+        <div class="topbar-right">
           <button type="button" id="btn-lantern-hint" class="lantern-btn" aria-label="등불 도움말 사용하기">
             <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 2.5v2.2M8.5 5.5h7l1.8 3.2v5.6L15.5 17.5h-7L6.7 14.3V8.7L8.5 5.5Z" fill="#FFF2C2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -171,7 +160,30 @@
             </svg>
             <span id="lantern-count">등불 3</span>
           </button>
+
+          <button type="button" id="btn-sound-game" class="topbar-btn topbar-btn--icon btn-sound" aria-label="소리 켜기 또는 끄기" aria-pressed="true">
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+              <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+              <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-fullscreen-game" class="topbar-btn topbar-btn--icon btn-fullscreen" aria-label="전체 화면 전환" aria-pressed="false">
+            <svg class="icon-svg icon-fs-enter" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="icon-svg icon-fs-exit" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
+      </header>
+
+      <section class="question-board" aria-label="문제 뜻풀이와 도장 칸">
         <h2 id="meaning-text" class="meaning-text">하늘은 검고 땅은 누렇다</h2>
 
         <div id="stamp-slots" class="stamp-slots" aria-label="정답 도장 칸">
@@ -180,11 +192,10 @@
           <div class="stamp-slot" data-index="2"><span class="slot-placeholder">?</span></div>
           <div class="stamp-slot" data-index="3"><span class="slot-placeholder">?</span></div>
         </div>
-
-        <div id="guide-banner" class="guide-banner" role="status" aria-live="polite"></div>
       </section>
 
       <section id="bubble-stage" class="bubble-stage" aria-label="한자 방울 영역">
+        <div id="guide-banner" class="guide-banner" role="status" aria-live="polite"></div>
         <canvas id="particle-canvas" aria-hidden="true"></canvas>
         <div id="bubble-layer" class="bubble-layer"></div>
 
@@ -312,7 +323,7 @@
             </li>
             <li>
               <strong>2단계 · 대화방에 붙여넣기</strong>
-              <span>가족·친구 카톡방에 들어가서 글 입력 칸을 손가락으로 <strong>꾹 1초</strong> 누른 뒤 <strong>[붙여넣기]</strong>를 선택하세요.</span>
+              <span>가족·친구 카톡방에 들어가서 글 입력 칸을 손가락으로 <strong>길게 1초</strong> 누른 뒤 <strong>[붙여넣기]</strong>를 선택하세요.</span>
             </li>
             <li>
               <strong>3단계 · 보내기 완료</strong>
@@ -353,7 +364,7 @@
         <ul class="welcome-points">
           <li><strong>천자문·사자성어 100자</strong>를 하루 5문제씩 가볍게 익히는 두뇌 건강 퍼즐입니다.</li>
           <li><strong>시간 제한이나 탈락이 없으니</strong> 천천히 뜻을 보며 둥둥 떠다니는 한자 방울을 눌러보세요.</li>
-          <li><strong>앞 글자부터 순서대로</strong> 4글자를 꾹꾹 누르면 붉은 도장이 찍히고 100자 도감이 채워집니다.</li>
+          <li><strong>앞 글자부터 순서대로</strong> 4글자를 톡톡 누르면 붉은 도장이 찍히고 100자 도감이 채워집니다.</li>
         </ul>
 
         <button type="button" id="btn-welcome-start" class="btn-primary">알겠습니다, 시작해 볼까요?</button>

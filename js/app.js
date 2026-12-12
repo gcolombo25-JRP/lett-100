@@ -1,5 +1,5 @@
 // ============================================================================
-// 꾹꾹 100자문 — 메인 게임 컨트롤러, 사용자 프로필, 접속·통계, 도감, 공유/종료
+// 톡톡 100자문 — 메인 게임 컨트롤러, 사용자 프로필, 접속·통계, 도감, 공유/종료
 // ============================================================================
 
 import {
@@ -56,9 +56,9 @@ const els = {
 
   btnGameHome: document.getElementById('btn-game-home'),
   btnSoundGame: document.getElementById('btn-sound-game'),
+  btnFullscreenGame: document.getElementById('btn-fullscreen-game'),
   gameProgress: document.getElementById('game-progress'),
   gameScore: document.getElementById('game-score'),
-  phraseCategory: document.getElementById('phrase-category'),
   streakPill: document.getElementById('streak-pill'),
   btnLanternHint: document.getElementById('btn-lantern-hint'),
   lanternCount: document.getElementById('lantern-count'),
@@ -451,9 +451,78 @@ function selectRoundPhrases() {
   return shuffleArray(PHRASES).slice(0, ROUND_SIZE);
 }
 
+function isFullscreenSupported() {
+  const root = document.documentElement;
+  const enabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const hasRequest = Boolean(root && (root.requestFullscreen || root.webkitRequestFullscreen));
+  return Boolean(enabled && hasRequest);
+}
+
+function isFullscreenActive() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function syncFullscreenButton() {
+  if (!els.btnFullscreenGame) return;
+  if (!isFullscreenSupported()) {
+    els.btnFullscreenGame.hidden = true;
+    return;
+  }
+  els.btnFullscreenGame.hidden = false;
+  const active = isFullscreenActive();
+  els.btnFullscreenGame.classList.toggle('is-fullscreen', active);
+  els.btnFullscreenGame.setAttribute('aria-pressed', String(active));
+}
+
+function enterFullscreen() {
+  try {
+    window.scrollTo(0, 1);
+  } catch {
+    // 무시
+  }
+  if (!isFullscreenSupported() || isFullscreenActive()) return;
+  const root = document.documentElement;
+  try {
+    const req = root.requestFullscreen
+      ? root.requestFullscreen({ navigationUI: 'hide' })
+      : root.webkitRequestFullscreen();
+    if (req && typeof req.catch === 'function') {
+      req.catch(() => {});
+    }
+  } catch {
+    // 인앱 브라우저/정책 제한 시 조용히 무시
+  }
+}
+
+function exitFullscreen() {
+  if (!isFullscreenActive()) return;
+  try {
+    const exit = document.exitFullscreen
+      ? document.exitFullscreen()
+      : document.webkitExitFullscreen
+        ? document.webkitExitFullscreen()
+        : null;
+    if (exit && typeof exit.catch === 'function') {
+      exit.catch(() => {});
+    }
+  } catch {
+    // 무시
+  }
+}
+
+function toggleFullscreen() {
+  sound.playClick();
+  if (isFullscreenActive()) {
+    exitFullscreen();
+  } else {
+    enterFullscreen();
+  }
+}
+
 function startRound(mode) {
   sound.unlock();
   sound.playClick();
+  enterFullscreen();
 
   session.mode = mode;
   session.phrases = selectRoundPhrases();
@@ -539,15 +608,15 @@ function loadCurrentPhrase() {
   session.isAdvancing = false;
   session.isDoublePhrase = session.phraseIndex === session.phrases.length - 1;
 
-  els.gameProgress.textContent = `${ROUND_SIZE}문제 중 ${session.phraseIndex + 1}번째`;
   els.gameScore.textContent = `${session.score}점`;
 
   if (session.isDoublePhrase) {
-    els.phraseCategory.textContent = '마지막 문제 · 점수 두 배';
-    els.phraseCategory.classList.add('category-pill--double');
+    els.gameProgress.textContent = `${session.phraseIndex + 1}/${ROUND_SIZE} · 점수 2배`;
+    els.gameProgress.classList.add('topbar-progress--double');
   } else {
-    els.phraseCategory.textContent = phrase.category;
-    els.phraseCategory.classList.remove('category-pill--double');
+    const shortCat = phrase.category === '천자문 명구' ? '천자문' : '사자성어';
+    els.gameProgress.textContent = `${session.phraseIndex + 1}/${ROUND_SIZE} · ${shortCat}`;
+    els.gameProgress.classList.remove('topbar-progress--double');
   }
 
   updateStreakPill();
@@ -908,8 +977,8 @@ async function handleShareResult() {
 
   const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
   const shareUrl = isHttp ? window.location.href.split('#')[0] : '';
-  const suffix = isHttp ? `👉 ${shareUrl}` : '👉 꾹꾹 100자문';
-  const message = `📜 [꾹꾹 100자문] ${codexState.nickname}님이 오늘 '${summary.title}' 했습니다! (두뇌 나이 ${summary.brainAge}세 · 누적 ${summary.totalUnlocked}/100자 정복) ${suffix}`;
+  const suffix = isHttp ? `👉 ${shareUrl}` : '👉 톡톡 100자문';
+  const message = `📜 [톡톡 100자문] ${codexState.nickname}님이 오늘 '${summary.title}' 했습니다! (두뇌 나이 ${summary.brainAge}세 · 누적 ${summary.totalUnlocked}/100자 정복) ${suffix}`;
 
   const copied = await copyTextSafely(message);
   if (copied) {
@@ -921,8 +990,8 @@ async function handleShareResult() {
   if (typeof navigator.share === 'function') {
     try {
       const shareData = isHttp
-        ? { title: '꾹꾹 100자문', text: message, url: shareUrl }
-        : { title: '꾹꾹 100자문', text: message };
+        ? { title: '톡톡 100자문', text: message, url: shareUrl }
+        : { title: '톡톡 100자문', text: message };
       await navigator.share(shareData);
     } catch (err) {
       if (err && err.name !== 'AbortError' && !copied) {
@@ -1071,7 +1140,7 @@ function getProgramShareContent() {
   const shareUrl = isHttp ? window.location.origin + '/' : 'https://lett-100.pages.dev/';
   const count = getUnlockedCount();
   const stage = getStageInfo(count);
-  const message = `📜 [꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐]\n${codexState.nickname}님이 추천합니다! (${stage.label} · ${count}/100자 정복 중)\n천자문과 사자성어를 손끝으로 꾹꾹 눌러 맞히는 우리말 두뇌 퍼즐, 앱 설치 없이 바로 해보세요!\n👉 ${shareUrl}`;
+  const message = `📜 [톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐]\n${codexState.nickname}님이 추천합니다! (${stage.label} · ${count}/100자 정복 중)\n천자문과 사자성어를 손끝으로 톡톡 눌러 맞히는 우리말 두뇌 퍼즐, 앱 설치 없이 바로 해보세요!\n👉 ${shareUrl}`;
   return { shareUrl, message };
 }
 
@@ -1103,7 +1172,7 @@ async function handleProgramShareNative() {
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({
-        title: '꾹꾹 100자문 - 하루 1분 두뇌 건강 퍼즐',
+        title: '톡톡 100자문 - 하루 1분 두뇌 건강 퍼즐',
         text: message,
         url: shareUrl,
       });
@@ -1140,6 +1209,7 @@ function handleConfirmExit() {
   void syncProgressToCloud(codexState, stage.level);
 
   els.goodbyeSummaryText.textContent = `${codexState.nickname}님 · 출석 ${days}일차 · ${stage.label} (${count}/100자 정복)`;
+  exitFullscreen();
   showScreen('goodbye');
 }
 
@@ -1208,10 +1278,12 @@ function bindEvents() {
   els.btnSoundStart.addEventListener('click', toggleSound);
   els.btnSoundGame.addEventListener('click', toggleSound);
 
-  // 게임 상단 및 등불 버튼
+  // 게임 상단 및 등불 / 전체 화면 버튼
   els.btnLanternHint.addEventListener('click', handleLanternHint);
+  els.btnFullscreenGame.addEventListener('click', toggleFullscreen);
   els.btnGameHome.addEventListener('click', () => {
     sound.playClick();
+    exitFullscreen();
     refreshStartProgress();
     showScreen('start');
   });
@@ -1285,13 +1357,17 @@ function bindEvents() {
   });
   els.btnClearCodex.addEventListener('click', handleClearCodex);
 
-  // 화면 크기 변경 대응
-  window.addEventListener('resize', () => {
+  // 화면 크기 및 전체 화면 상태 변경 대응
+  const handleLayoutChange = () => {
+    syncFullscreenButton();
     screenFx.measure();
     if (currentScreen === 'game') {
       physics.resize();
     }
-  });
+  };
+  window.addEventListener('resize', handleLayoutChange);
+  document.addEventListener('fullscreenchange', handleLayoutChange);
+  document.addEventListener('webkitfullscreenchange', handleLayoutChange);
 }
 
 async function hydrateFromCloud() {
@@ -1355,6 +1431,7 @@ async function hydrateFromCloud() {
 function init() {
   const showFirstVisitWelcome = recordSessionVisit();
   syncSoundButtons();
+  syncFullscreenButton();
   refreshStartProgress();
   bindEvents();
   showScreen('start');

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   꾹꾹 100자문 — 4060 맞춤형 고대비 한지 테마 & 카톡 인앱 브라우저 터치 방어
+   톡톡 100자문 — 4060 맞춤형 고대비 한지 테마 & 카톡 인앱 브라우저 터치 방어
    ========================================================================== */
 
 :root {
@@ -57,13 +57,13 @@ body {
     );
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.45;
 }
 
 button {
   font-family: inherit;
-  font-size: 18px;
+  font-size: 19px;
   color: inherit;
   border: none;
   background: none;
@@ -77,11 +77,11 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* 9:16 모바일 우선 프레임 */
+/* 9:16 모바일 우선 프레임 (모바일에서는 여백 없이 꽉 채움) */
 #app {
   position: relative;
   width: 100%;
-  max-width: 500px;
+  max-width: 100%;
   height: 100%;
   height: 100dvh;
   margin: 0 auto;
@@ -101,8 +101,9 @@ button:focus-visible {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@media (min-width: 520px) {
+@media (min-width: 560px) {
   #app {
+    max-width: 520px;
     border-left: 1px solid var(--border-hanji);
     border-right: 1px solid var(--border-hanji);
   }
@@ -162,15 +163,15 @@ button:focus-visible {
 .brand-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(30px, 7.6vw, 36px);
+  font-size: clamp(32px, 8.2vw, 38px);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .brand-subtitle {
-  margin: 6px 0 0;
-  font-size: 18px;
+  margin: 4px 0 0;
+  font-size: 19px;
   font-weight: 600;
   color: var(--ink-muted);
 }
@@ -242,7 +243,7 @@ button:focus-visible {
 
 .mode-label {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--ink);
 }
@@ -259,7 +260,7 @@ button:focus-visible {
 }
 
 .mode-desc {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--ink-muted);
 }
@@ -406,7 +407,7 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   2. 게임 진행 화면
+   2. 게임 진행 화면 (탁 트인 전체 화면형 레이아웃 + 시원한 큰 글씨)
    ========================================================================== */
 
 .game-topbar {
@@ -414,7 +415,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 8px 10px;
   background-color: #EFE7D6;
   border-bottom: 1.5px solid var(--border-hanji);
   flex-shrink: 0;
@@ -424,39 +425,87 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 44px;
+  gap: 4px;
+  min-height: 42px;
   padding: 6px 12px;
   border-radius: 12px;
   background-color: var(--bg-hanji-card);
   border: 1.5px solid var(--border-hanji);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.topbar-btn--icon {
+  width: 42px;
+  padding: 0;
 }
 
 .topbar-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
   background-color: var(--bg-hanji-deep);
+}
+
+.btn-fullscreen[hidden] {
+  display: none;
+}
+
+.btn-fullscreen .icon-fs-exit {
+  display: none;
+}
+
+.btn-fullscreen.is-fullscreen .icon-fs-enter {
+  display: none;
+}
+
+.btn-fullscreen.is-fullscreen .icon-fs-exit {
+  display: inline-block;
+  color: var(--celadon-dark);
+}
+
+.topbar-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.topbar-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .topbar-progress {
   font-size: 18px;
   font-weight: 800;
   color: var(--ink);
-  text-align: center;
   white-space: nowrap;
+}
+
+.topbar-progress--double {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--gold-soft);
+  border: 1px solid #D8A94A;
+  color: #7C4F08;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .topbar-score {
   display: inline-block;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   color: var(--celadon-dark);
   white-space: nowrap;
@@ -464,14 +513,14 @@ button:focus-visible {
 }
 
 .topbar-score.is-bump {
-  transform: scale(1.15);
+  transform: scale(1.16);
   color: var(--seal-red);
 }
 
-/* 상단 고정 문제판 — 깜빡임 애니메이션 절대 금지 */
+/* 상단 고정 문제판 — 여백을 열어 답답함을 없애고 큰 글씨로 고정 */
 .question-board {
   flex-shrink: 0;
-  padding: 12px 16px 10px;
+  padding: 12px 14px 14px;
   background-color: var(--bg-hanji-card);
   border-bottom: 2px solid var(--border-hanji);
   text-align: center;
@@ -479,46 +528,17 @@ button:focus-visible {
   z-index: 2;
 }
 
-.phrase-meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 4px;
-}
-
-.category-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background-color: var(--celadon-soft);
-  color: var(--celadon-dark);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.category-pill--double {
-  background-color: var(--gold-soft);
-  color: #7C4F08;
-  border: 1.5px solid #D8A94A;
-  font-weight: 800;
-}
-
 .streak-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 4px 12px;
+  padding: 1px 9px;
   border-radius: 999px;
   background-color: var(--gold-soft);
   color: #7C4F08;
-  border: 1.5px solid #D8A94A;
-  font-size: 16px;
+  border: 1px solid #D8A94A;
+  font-size: 15px;
   font-weight: 800;
-  transition: transform 0.2s ease;
+  white-space: nowrap;
 }
 
 .streak-pill[hidden] {
@@ -528,15 +548,16 @@ button:focus-visible {
 .lantern-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 4px 12px;
-  border-radius: 999px;
+  gap: 4px;
+  min-height: 42px;
+  padding: 4px 10px;
+  border-radius: 12px;
   background-color: #FFFDF8;
   color: #7C4F08;
   border: 1.5px solid #D8A94A;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
+  white-space: nowrap;
   box-shadow: 0 2px 6px rgba(199, 147, 43, 0.16);
   transition: transform 0.12s ease, opacity 0.18s ease, background-color 0.15s ease;
 }
@@ -547,7 +568,7 @@ button:focus-visible {
 }
 
 .lantern-btn:disabled {
-  opacity: 0.48;
+  opacity: 0.45;
   border-color: var(--border-hanji);
   color: var(--ink-muted);
   background-color: #F4EDE0;
@@ -556,12 +577,12 @@ button:focus-visible {
 }
 
 .meaning-text {
-  margin: 4px 0 12px;
+  margin: 2px 0 12px;
   font-family: var(--font-serif);
-  font-size: clamp(22px, 5.4vw, 26px);
+  font-size: clamp(25px, 6.4vw, 31px);
   font-weight: 800;
-  line-height: 1.38;
-  color: var(--ink);
+  line-height: 1.3;
+  color: #141716;
   word-break: keep-all;
 }
 
@@ -569,13 +590,13 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .stamp-slot {
-  width: clamp(58px, 15vw, 68px);
-  height: clamp(58px, 15vw, 68px);
-  border-radius: 12px;
+  width: clamp(64px, 17vw, 76px);
+  height: clamp(64px, 17vw, 76px);
+  border-radius: 14px;
   border: 2px dashed #BFB298;
   background-color: #F4EDE0;
   display: flex;
@@ -589,12 +610,12 @@ button:focus-visible {
 .stamp-slot.is-active {
   border: 2.5px solid var(--celadon);
   background-color: #FFFDF8;
-  box-shadow: 0 0 0 3px rgba(46, 107, 98, 0.12);
+  box-shadow: 0 0 0 3px rgba(46, 107, 98, 0.14);
 }
 
 .slot-placeholder {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   color: #9A8D76;
 }
@@ -617,19 +638,19 @@ button:focus-visible {
   position: absolute;
   inset: 3px;
   border: 1.5px solid rgba(255, 249, 242, 0.72);
-  border-radius: 8px;
+  border-radius: 10px;
   pointer-events: none;
 }
 
 .stamp-hanja {
   font-family: var(--font-serif);
-  font-size: clamp(24px, 6.2vw, 29px);
+  font-size: clamp(28px, 7.4vw, 35px);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.04;
 }
 
 .stamp-eum {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.05;
   margin-top: 2px;
@@ -656,26 +677,38 @@ button:focus-visible {
   box-shadow: 0 0 0 4px rgba(199, 147, 43, 0.45), 0 4px 14px rgba(200, 62, 55, 0.35);
 }
 
-/* 안내 문구 공간 고정 (레이아웃 흔들림 방지) */
+/* 방울 무대 위 플로팅 안내 띠 (평소 세로 공간 차지 0) */
 .guide-banner {
-  min-height: 30px;
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: rgba(255, 252, 245, 0.96);
+  border: 1.5px solid var(--celadon);
+  box-shadow: 0 4px 14px rgba(30, 34, 32, 0.14);
+  font-size: 19px;
+  font-weight: 800;
   color: var(--celadon-dark);
+  text-align: center;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .guide-banner.is-visible {
   opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .guide-banner.is-hint {
-  color: #8C5B0E;
+  color: #7C4F08;
+  border-color: #D8A94A;
+  background-color: rgba(255, 248, 224, 0.97);
 }
 
 /* 중앙/하단 방울 무대 */
@@ -761,19 +794,19 @@ button:focus-visible {
 
 .bubble-hanja {
   font-family: var(--font-serif);
-  font-size: clamp(27px, 7vw, 31px);
+  font-size: clamp(32px, 8.6vw, 38px);
   font-weight: 800;
-  line-height: 1.05;
-  color: var(--ink);
+  line-height: 1.02;
+  color: #141716;
   pointer-events: none;
 }
 
 .bubble--hard .bubble-hanja {
-  font-size: clamp(33px, 8.2vw, 39px);
+  font-size: clamp(40px, 10.5vw, 48px);
 }
 
 .bubble-eum {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.05;
   margin-top: 2px;
@@ -1332,7 +1365,7 @@ button:focus-visible {
 
 .greeting-headline {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 800;
   color: var(--ink);
   word-break: keep-all;
@@ -1356,7 +1389,7 @@ button:focus-visible {
 
 .greeting-status {
   margin: 6px 0 2px;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--celadon-dark);
   word-break: keep-all;
@@ -1364,7 +1397,7 @@ button:focus-visible {
 
 .greeting-stats {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--ink-muted);
 }

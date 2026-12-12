@@ -1,9 +1,9 @@
 // ============================================================================
-// 꾹꾹 100자문 — 방울 부유 물리 & 겹침 방지 원형 반발 엔진 + 물방울 파티클
+// 톡톡 100자문 — 방울 부유 물리 & 겹침 방지 원형 반발 엔진 + 물방울 파티클
 // ============================================================================
 
-const MIN_DIAMETER = 68;
-const MAX_DIAMETER = 80;
+const MIN_DIAMETER = 76;
+const MAX_DIAMETER = 90;
 const MIN_BUBBLE_GAP = 8;
 const SOFT_CUSHION_EXTRA = 16;
 const WALL_PADDING = 8;
@@ -12,18 +12,19 @@ const MAX_SPEED = 30; // px/s: 아주 천천히 둥둥 떠다니는 속도
 const MIN_SPEED = 8;  // px/s: 멈추지 않고 잔잔히 흐르는 최소 속도
 
 /**
- * 스테이지 크기에 맞춰 권장 방울 개수(10~12개)와 직경(68~80px)을 계산한다.
+ * 스테이지 크기에 맞춰 권장 방울 개수(10~12개)와 직경(76~90px)을 계산한다.
  */
 export function computeBubbleLayoutParams(width, height) {
   const safeW = Math.max(280, width || 360);
   const safeH = Math.max(260, height || 400);
   const minDim = Math.min(safeW, safeH);
-
-  // 엄지손가락보다 큰 68px ~ 80px 직경 비례 산출
-  const rawDiameter = Math.round(68 + ((minDim - 320) / 140) * 12);
-  const diameter = Math.max(MIN_DIAMETER, Math.min(MAX_DIAMETER, rawDiameter));
   const area = safeW * safeH;
-  const count = area >= 175000 ? 12 : area >= 145000 ? 11 : 10;
+
+  // 아주 좁은 화면(<115,000px²)에서만 70px까지 여유 축소, 일반 모바일은 76~90px
+  const floorDiameter = area < 115000 ? 70 : MIN_DIAMETER;
+  const rawDiameter = Math.round(floorDiameter + ((minDim - 320) / 140) * 14);
+  const diameter = Math.max(floorDiameter, Math.min(MAX_DIAMETER, rawDiameter));
+  const count = area >= 225000 ? 12 : area >= 185000 ? 11 : 10;
 
   return { diameter, count };
 }
